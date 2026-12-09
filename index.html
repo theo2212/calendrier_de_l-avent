@@ -2,8 +2,17 @@
 <html lang="fr">
 <head>
 <meta charset="utf-8">
-<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <meta name="theme-color" content="#b3122e">
+<link rel="manifest" href="manifest.json">
+<link rel="icon" href="icons/icon.svg" type="image/svg+xml">
+<link rel="icon" href="icons/favicon-32.png" sizes="32x32" type="image/png">
+<link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="Flocon">
+<meta name="application-name" content="Flocon">
 <title>Opération Flocon</title>
 <meta name="claude:search" content="Carnet de voyage interactif pour un road trip d'hiver en Europe centrale, joué comme un championnat à deux. Chaque étape se débloque à sa date : calendrier de l'Avent avec photo du jour, bingo en duel, chasse aux nains, devine la note, duel de ski, jeu de piste et récap façon Wrapped. Bandeau rouge, motif léopard, ambiance de Noël.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -28,10 +37,12 @@ button{font:inherit;cursor:pointer;color:inherit}button:focus-visible,input:focu
 <body>
 
 <style>
-.hero{background:var(--red);color:#fff;padding:clamp(20px,4vw,40px) max(5vw,16px) 0}
+.hero{background:var(--red);color:#fff;padding:calc(clamp(20px,4vw,40px) + env(safe-area-inset-top)) max(5vw,16px,env(safe-area-inset-right)) 0 max(5vw,16px,env(safe-area-inset-left))}
+.sb{position:fixed;top:0;left:0;right:0;height:env(safe-area-inset-top);background:var(--red);z-index:9}
 .hero .in{max-width:920px;margin:auto}
 .top{display:flex;justify-content:space-between;align-items:flex-start;gap:12px;flex-wrap:wrap}
-.hero h1{font-size:clamp(34px,8vw,56px);margin:0;user-select:none;cursor:default}
+.hero h1{font-size:clamp(27px,7.2vw,56px);white-space:nowrap;margin:0;user-select:none;-webkit-user-select:none;cursor:default;display:flex;align-items:center;gap:12px}
+.hero h1 img{width:clamp(34px,8vw,52px);height:auto;border-radius:12px;box-shadow:0 2px 10px rgba(0,0,0,.25)}
 .hero p{margin:.25em 0 0;opacity:.9}
 .champ{display:flex;align-items:center;gap:10px;background:rgba(0,0,0,.22);border-radius:999px;padding:6px 8px 6px 14px;font-weight:700;white-space:nowrap}
 .champ .n{font:22px "Archivo Black"}.champ .dot{width:12px;height:12px;border-radius:50%}
@@ -39,11 +50,12 @@ button{font:inherit;cursor:pointer;color:inherit}button:focus-visible,input:focu
 .route svg{position:absolute;inset:0;width:100%;height:100%;overflow:visible}
 .strip{height:12px}
 </style>
+<div class="sb" aria-hidden="true"></div>
 <header class="hero">
   <div class="in">
     <div class="top">
       <div>
-        <h1 id="title">Opération Flocon</h1>
+        <h1 id="title"><img src="icons/icon.svg" alt="">Opération Flocon</h1>
         <p>Lana contre Théo · 8 → 21 décembre · 5 pays</p>
       </div>
       <div class="champ" id="champ" aria-live="polite"></div>
@@ -54,7 +66,7 @@ button{font:inherit;cursor:pointer;color:inherit}button:focus-visible,input:focu
 <div class="strip leo"></div>
 
 <style>
-nav{position:sticky;top:0;z-index:5;background:color-mix(in srgb,var(--bg) 92%,transparent);backdrop-filter:blur(8px);border-bottom:1px solid var(--line)}
+nav{position:sticky;top:env(safe-area-inset-top);z-index:5;background:color-mix(in srgb,var(--bg) 92%,transparent);backdrop-filter:blur(8px);border-bottom:1px solid var(--line)}
 .tabs{display:flex;gap:6px;overflow-x:auto;padding:10px max(5vw,16px);scroll-snap-type:x proximity;scrollbar-width:none;max-width:1000px;margin:auto}
 .tabs::-webkit-scrollbar{display:none}
 .tabs button{flex:none;scroll-snap-align:start;min-height:42px;padding:8px 15px;border-radius:999px;border:1px solid var(--line);background:var(--card);font-weight:600;white-space:nowrap;display:flex;align-items:center;gap:6px}
@@ -65,7 +77,8 @@ nav{position:sticky;top:0;z-index:5;background:color-mix(in srgb,var(--bg) 92%,t
 <nav><div class="tabs" id="tabs"></div></nav>
 
 <style>
-main{padding:clamp(22px,4vw,48px) max(5vw,16px) 64px}.wrap{max-width:920px;margin:auto}
+main{padding:clamp(22px,4vw,48px) max(5vw,16px) calc(64px + env(safe-area-inset-bottom))}
+.install{display:flex;gap:14px;align-items:flex-start}.install img{width:52px;height:52px;border-radius:12px;flex:none}.install ol{margin:6px 0 0;padding-left:20px}.wrap{max-width:920px;margin:auto}
 .lead{color:var(--mut);margin:0 0 18px;max-width:62ch}
 .card{background:var(--card);border:1px solid var(--line);border-radius:20px;padding:18px}
 .stack{display:grid;gap:14px}
@@ -273,6 +286,21 @@ function refresh(){drawChamp();render()}
 function render(){const s=STAGES.find(x=>x.id===cur);if(!open(s.day)){view.innerHTML=`<div class="locked"><div class="pad leo"><span>${LOCK.replace('<svg','<svg width="26" height="26"')}</span></div><h2>${esc(s.name)}</h2><p class="muted">Patience… cette étape s'ouvre le ${s.day} décembre.</p></div>`;return}
  ({aujourdhui:vToday,calendrier:vCal,berlin:vBingo,wroclaw:vNains,cracovie:vDevine,jasna:vSki,prague:vHunt,vienne:vWrap})[cur]()}
 
+/* ================= installation ================= */
+const standalone=()=>{try{return matchMedia('(display-mode: standalone)').matches||navigator.standalone===true}catch(e){return false}};
+const isIOS=/iphone|ipad|ipod/i.test(navigator.userAgent)||(navigator.platform==='MacIntel'&&navigator.maxTouchPoints>1);
+let deferred=null;
+window.addEventListener('beforeinstallprompt',e=>{e.preventDefault();deferred=e;if(cur==='aujourdhui')render()});
+window.addEventListener('appinstalled',()=>{deferred=null;if(cur==='aujourdhui')render()});
+function installCard(){
+ if(standalone()||S.get('instHide',false))return '';
+ const body=isIOS?`<p style="margin:0">Pour l'avoir comme une vraie app :</p><ol><li>ouvre ce lien dans <b>Safari</b> ;</li><li>touche le bouton <b>Partager</b> (le carré avec la flèche) ;</li><li>choisis <b>Sur l'écran d'accueil</b>, puis <b>Ajouter</b>.</li></ol>`
+  :deferred?`<p style="margin:0 0 10px">Ajoute l'app à ton écran d'accueil : elle s'ouvre en plein écran et marche même sans réseau.</p><button class="btn sm" id="instBtn">Installer l'app</button>`
+  :`<p style="margin:0">Dans le menu du navigateur (les trois points), choisis <b>Ajouter à l'écran d'accueil</b> ou <b>Installer l'application</b>.</p>`;
+ return `<div class="card install"><img src="icons/apple-touch-icon.png" alt=""><div style="flex:1"><h3>Mets Flocon sur ton écran d'accueil</h3>${body}<p class="small muted" style="margin:10px 0 0">Fais-le avant de commencer à jouer : l'app installée garde sa propre sauvegarde, séparée de celle du navigateur.</p><button class="btn alt sm" id="instHide" style="margin-top:10px">Plus tard</button></div></div>`}
+function bindInstall(){const b=document.getElementById('instBtn');if(b)b.onclick=async()=>{if(!deferred)return;deferred.prompt();try{await deferred.userChoice}catch(e){}deferred=null;render()};
+ const h=document.getElementById('instHide');if(h)h.onclick=()=>{S.set('instHide',true);render()}}
+
 /* ================= aujourd'hui ================= */
 function vToday(){
  const d=tday(),here=cityNow();
@@ -281,8 +309,10 @@ function vToday(){
  const days=next?Math.round((D(next.d)-now())/864e5):0;
  const c=champ();
  const head=d===0?`J-${Math.round((D(8)-now())/864e5)} avant le départ`:d>21?'Le voyage est terminé':`Jour ${d-7} sur 14${here?' · '+here.n:''}`;
+ const inst=installCard();
  view.innerHTML=`<p class="muted" style="margin:0 0 4px;font-weight:600">${esc(head)}</p><h2>${d>=8&&d<=21?'Bonjour Lana':'Opération Flocon'}</h2>
  <div class="stack" style="margin-top:14px">
+ ${inst}
  ${next?`<div class="pass"><div class="main"><div class="small muted">Prochain trajet · ${next.d} décembre</div><div class="route-txt">${ABBR[next.a]} → ${ABBR[next.b]}</div><div class="muted">${esc(next.a)} → ${esc(next.b)}</div>
  <div class="kv"><div><b>Passagère</b>Lana</div><div><b>Siège</b>À côté de Théo</div><div><b>Transport</b>${esc(next.m)}</div></div></div>
  <div class="stub leo"><div><div class="small muted">départ</div><div style="font:26px 'Archivo Black'">${days>0?'J-'+days:"Aujourd'hui"}</div></div></div></div>`:''}
@@ -294,6 +324,7 @@ function vToday(){
  <ul class="manches" style="margin-top:8px">${MANCHES.map(m=>{const s=STAGES.find(x=>x.id===m.id);return `<li><a href="#${m.id}">${esc(m.n)} <span class="small muted">· ${s.name}, ${s.day} déc.</span></a>${open(s.day)?chip(m.w()):'<span class="chip N">'+s.day+' déc.</span>'}</li>`}).join('')}</ul>
  <p class="small muted" style="margin:10px 0 0">Le perdant du championnat a un gage à Vienne.</p></div>
  </div>`;
+ bindInstall();
  const tc=document.getElementById('tCal');if(tc)tc.onclick=()=>{if(d>=8&&d<=21){calSel=d;const o=S.get('cal',{});o[d]=1;S.set('cal',o)}go('calendrier')};
  view.querySelectorAll('[data-go]').forEach(b=>b.onclick=()=>go(b.dataset.go));
 }
@@ -491,6 +522,7 @@ document.getElementById('admOk').onclick=()=>{if(norm(document.getElementById('a
 try{const old=S.get('nains',null);if(old&&old.length&&!S.get('nains2',null)){S.set('nains2',old.map(x=>({...x,o:'L'})))}}catch(e){}
 
 drawChamp();route();
+if('serviceWorker' in navigator&&location.protocol==='https:'){window.addEventListener('load',()=>{navigator.serviceWorker.register('sw.js').catch(()=>{})})}
 }
 </script>
 </body>

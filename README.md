@@ -12,3 +12,10 @@ App surprise du road trip (8 → 21 décembre 2026), jouée comme un championnat
 - **Vienne** : récap façon Wrapped, champion et gage final
 
 En ligne : https://operation-flocon.onrender.com
+
+## Installer sur le téléphone
+
+- **iPhone** : ouvrir le lien dans Safari → Partager → « Sur l'écran d'accueil ».
+- **Android** : bouton « Installer l'app » dans la page Aujourd'hui, ou menu ⋮ → « Installer l'application ».
+
+L'app marche hors ligne (service worker) et se met à jour toute seule dès qu'il y a du réseau.
