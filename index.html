@@ -187,15 +187,15 @@ const STAGES=[
  {id:'calendrier',name:'Calendrier',day:8},
  {id:'berlin',name:'Berlin',day:9},
  {id:'wroclaw',name:'Wrocław',day:11},
- {id:'cracovie',name:'Cracovie',day:13},
+ {id:'cracovie',name:'Cracovie',day:12},
  {id:'jasna',name:'Jasná',day:16},
  {id:'prague',name:'Prague',day:18},
  {id:'vienne',name:'Vienne',day:20}];
 const CITIES=[
- {n:'Paris',lo:2.35,la:48.86,from:0,to:8},{n:'Berlin',lo:13.40,la:52.52,from:9,to:10},{n:'Wrocław',lo:17.04,la:51.11,from:11,to:12},
- {n:'Cracovie',lo:19.94,la:50.06,from:13,to:15},{n:'Jasná',lo:19.60,la:48.97,from:16,to:17},{n:'Prague',lo:14.42,la:50.08,from:18,to:19},{n:'Vienne',lo:16.37,la:48.21,from:20,to:21}];
+ {n:'Paris',lo:2.35,la:48.86,from:0,to:8},{n:'Berlin',lo:13.40,la:52.52,from:9,to:10},{n:'Wrocław',lo:17.04,la:51.11,from:11,to:11},
+ {n:'Cracovie',lo:19.94,la:50.06,from:12,to:15},{n:'Jasná',lo:19.60,la:48.97,from:16,to:17},{n:'Prague',lo:14.42,la:50.08,from:18,to:19},{n:'Vienne',lo:16.37,la:48.21,from:20,to:21}];
 const LEGS=[
- {d:8,a:'Paris',b:'Berlin',m:'Bus de nuit'},{d:11,a:'Berlin',b:'Wrocław',m:'Train'},{d:13,a:'Wrocław',b:'Cracovie',m:'Train'},
+ {d:8,a:'Paris',b:'Berlin',m:'Bus de nuit'},{d:11,a:'Berlin',b:'Wrocław',m:'Train'},{d:12,a:'Wrocław',b:'Cracovie',m:'Train'},
  {d:16,a:'Cracovie',b:'Jasná',m:'Cap sur les Tatras'},{d:17,a:'Jasná',b:'Prague',m:'Train de nuit'},{d:20,a:'Prague',b:'Vienne',m:'Train'},{d:21,a:'Vienne',b:'Beauvais',m:'Vol de 6 h 15'}];
 const ABBR={Paris:'PAR',Berlin:'BER',Wrocław:'WRO',Cracovie:'KRK',Jasná:'JAS',Prague:'PRG',Vienne:'VIE',Beauvais:'BVA'};
 const cityNow=()=>{const d=tday();return CITIES.find(c=>d>=c.from&&d<=c.to)};
@@ -205,11 +205,11 @@ const CAL={
  8:["C'est parti. 14 jours, 5 pays, toi et moi. Et cette fois, c'est un championnat : quatre manches, un seul vainqueur à Vienne.",'Dormir au moins 4 h dans le bus'],
  9:["Berlin ! Première manche : le bingo. Chacun sa grille, et certaines cases peuvent se voler. Je ne vais pas te faire de cadeau.",'Prendre une photo avec un Ampelmann'],
  10:["Marché de Noël ce soir. Vin chaud pour moi, chocolat chaud pour toi, comme d'hab. Pense à clôturer le bingo avant le train de demain.",'Trouver le meilleur chocolat chaud de Berlin'],
- 11:["Wrocław. Deuxième manche : des centaines de nains se cachent dans la ville. Chaque nain compte pour celui qui le voit en premier.",'Trouver le premier nain avant midi'],
- 12:["Dernier jour de chasse. Après l'Asie et les Balkans, on ajoute la Pologne à notre carte.",'Atteindre 10 nains à deux'],
- 13:["Cracovie. Troisième manche : devine la note. Tu crois me connaître ? On va voir.",'Manger une zapiekanka'],
- 14:["Petit rappel : tu es la meilleure copilote du monde.",'Dire « dziękuję » à un serveur'],
- 15:["Dernière journée à Cracovie. Demain, les pistes. Prépare-toi à perdre.",'Laisser le hasard choisir le resto'],
+ 11:["Wrocław, un seul jour : la deuxième manche se joue aujourd'hui. Des centaines de nains se cachent dans la ville, et chacun compte pour celui qui le voit en premier.",'Trouver le premier nain avant midi'],
+ 12:["Cracovie ! Troisième manche : devine la note. Tu crois me connaître ? On va voir.",'Manger une zapiekanka'],
+ 13:["Après l'Asie et les Balkans, on ajoute la Pologne à notre carte.",'Dire « dziękuję » à un serveur'],
+ 14:["Petit rappel : tu es la meilleure copilote du monde.",'Laisser le hasard choisir le resto'],
+ 15:["Dernière journée à Cracovie. Demain, les pistes. Prépare-toi à perdre.",'Révéler les résultats de « devine la note »'],
  16:["Jasná ! Quatrième manche : le ski. Premier en bas, ça rapporte. Une chute, ça coûte.",'Tirer la première carte du télésiège'],
  17:["Journée ski. Ce soir, train de nuit pour Prague. Fais le compte des chutes honnêtement.",'Faire une descente entière sans tomber'],
  18:["Prague. Pas de duel ici : j'ai caché quelque chose dans la ville, rien que pour toi. Ouvre l'onglet Prague.",'Commencer le jeu de piste'],
@@ -368,10 +368,10 @@ function vBingo(){
 /* ================= nains 1v1 ================= */
 let nWho='L';
 function vNains(){
- const list=S.get('nains2',[]);const n={L:list.filter(x=>x.o==='L').length,T:list.filter(x=>x.o==='T').length};const tot=n.L+n.T,goal=Math.max(20,tot);
- view.innerHTML=`<h2>La chasse aux nains</h2><p class="lead">Manche 2. Wrocław cache des centaines de petits nains en bronze. Chaque nain compte pour celui qui le repère en premier. Cherchez sur le Rynek, rue Świdnicka, autour de l'université et sur l'île de la Cathédrale.</p>
+ const list=S.get('nains2',[]);const n={L:list.filter(x=>x.o==='L').length,T:list.filter(x=>x.o==='T').length};const tot=n.L+n.T,GOAL=15;
+ view.innerHTML=`<h2>La chasse aux nains</h2><p class="lead">Manche 2, en une seule journée. Wrocław cache des centaines de petits nains en bronze. Chaque nain compte pour celui qui le repère en premier. Cherchez sur le Rynek, rue Świdnicka, autour de l'université et sur l'île de la Cathédrale.</p>
  <div class="vs"><div class="side L"><div class="lbl">Lana</div><div class="big">${n.L}</div><div class="small">nain${n.L>1?'s':''}</div></div><div class="x">VS</div><div class="side T"><div class="lbl">Théo</div><div class="big">${n.T}</div><div class="small">nain${n.T>1?'s':''}</div></div></div>
- <div class="card" style="margin-top:14px"><div class="row" style="justify-content:space-between"><b>À deux : ${tot} / 20</b><span class="small muted">${tot>=20?'Objectif atteint, bravo !':'Objectif commun : 20 nains'}</span></div><div class="meter"><i class="leo" style="width:${Math.min(100,tot/20*100)}%"></i></div></div>
+ <div class="card" style="margin-top:14px"><div class="row" style="justify-content:space-between"><b>À deux : ${tot} / ${GOAL}</b><span class="small muted">${tot>=GOAL?'Objectif atteint, bravo !':'Objectif commun : '+GOAL+' nains'}</span></div><div class="meter"><i class="leo" style="width:${Math.min(100,tot/GOAL*100)}%"></i></div></div>
  <div class="card" style="margin-top:14px"><h3>Nouveau nain</h3>
  <div class="seg" role="group" aria-label="Qui l'a vu"><button class="L" data-w="L" aria-pressed="${nWho==='L'}">Vu par Lana</button><button class="T" data-w="T" aria-pressed="${nWho==='T'}">Vu par Théo</button></div>
  <div class="stack" style="margin-top:10px"><input type="text" id="nn" maxlength="40" placeholder="Son nom ou un surnom" aria-label="Nom du nain">
