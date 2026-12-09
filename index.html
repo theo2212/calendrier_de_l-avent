@@ -3,28 +3,24 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="theme-color" content="#b3122e">
 <title>Opération Flocon</title>
-<meta name="claude:search" content="Carnet de voyage interactif pour un road trip d'hiver en Europe centrale. Chaque étape se débloque à sa date : calendrier de l'Avent, carte d'embarquement, bingo, chasse aux nains, duel de plats, cartes de questions, jeu de piste et récap façon Wrapped. Bandeau rouge, motif léopard, ambiance de Noël.">
+<meta name="claude:search" content="Carnet de voyage interactif pour un road trip d'hiver en Europe centrale, joué comme un championnat à deux. Chaque étape se débloque à sa date : calendrier de l'Avent avec photo du jour, bingo en duel, chasse aux nains, devine la note, duel de ski, jeu de piste et récap façon Wrapped. Bandeau rouge, motif léopard, ambiance de Noël.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Archivo+Black&family=Inter:wght@400;600;700&display=swap" rel="stylesheet">
 <style>
-/* VOICE: tendre, joueur, complice ; textes courts
-   IDEA: un passeport de voyage dont chaque page se tamponne le bon jour
-   PICTURE: la ligne du trajet Paris → Vienne, villes qui s'allument quand on y arrive
-   COLOUR and TYPE: rouge Noël dominant, blanc, accent léopard ; Archivo Black + Inter
-   LAYOUT: bandeau rouge + trajet, onglets d'étapes défilants, une étape à la fois */
-:root{color-scheme:light dark;--bg:light-dark(#ffffff,#150f0e);--ink:light-dark(#1d1512,#f6eee8);--mut:light-dark(#6b5d57,#b5a59d);--red:light-dark(#b3122e,#c42a40);--tan:#d9a25b;--spot:#3a2414;--card:light-dark(#f7f0ea,#241a18);--line:light-dark(#e6d9cf,#3a2c28)}
+/* VOICE: complice et joueur, phrases courtes, un duel amoureux
+   IDEA: un passeport de voyage qui sert aussi de feuille de match Lana contre Théo
+   PICTURE: la ligne du trajet Paris → Vienne, la ville du jour entourée, le score au-dessus
+   COLOUR and TYPE: rouge Noël (Lana) contre léopard (Théo), blanc ; Archivo Black + Inter
+   LAYOUT: bandeau rouge + trajet + score, onglets défilants, une étape à la fois en cartes */
+:root{color-scheme:light dark;--bg:light-dark(#ffffff,#140e0d);--ink:light-dark(#1d1512,#f6eee8);--mut:light-dark(#6e605a,#b3a39b);--red:light-dark(#b3122e,#c8304a);--tan:#d9a25b;--spot:#3a2414;--card:light-dark(#f7f1ec,#221917);--line:light-dark(#e8ddd4,#3a2c28);--dark:#2a1a0e}
 :root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
 *{box-sizing:border-box;min-width:0}
-body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 Inter,system-ui,sans-serif;overflow-x:clip}
-h1,h2,h3{font-family:"Archivo Black",Inter,sans-serif;font-weight:400;line-height:1.05;text-wrap:balance;margin:0 0 .4em}
-h2{font-size:clamp(28px,6vw,40px)}h3{font-size:20px}
-button{font:inherit;cursor:pointer}button:focus-visible,input:focus-visible{outline:3px solid var(--tan);outline-offset:2px}
-.band{padding:clamp(24px,4vw,56px) max(5vw,16px)}.wrap{max-width:900px;margin:auto}
-.btn{min-height:44px;padding:10px 18px;border-radius:999px;border:0;background:var(--red);color:#fff;font-weight:700}
-.btn.alt{background:var(--card);color:var(--ink);border:1px solid var(--line)}
-input[type=text],input[type=number]{font:inherit;font-size:16px;min-height:44px;padding:8px 12px;border-radius:12px;border:1px solid var(--line);background:var(--bg);color:var(--ink);width:100%}
-.muted{color:var(--mut)}.small{font-size:13px}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 Inter,system-ui,sans-serif;overflow-x:clip;-webkit-tap-highlight-color:transparent}
+h1,h2,h3{font-family:"Archivo Black",Inter,sans-serif;font-weight:400;line-height:1.05;text-wrap:balance;margin:0 0 .35em}
+h2{font-size:clamp(28px,6vw,40px)}h3{font-size:19px}
+button{font:inherit;cursor:pointer;color:inherit}button:focus-visible,input:focus-visible,summary:focus-visible{outline:3px solid var(--tan);outline-offset:2px}
 .leo{background-color:var(--tan);background-image:radial-gradient(ellipse 7px 5px at 20% 30%,var(--spot) 60%,transparent 62%),radial-gradient(ellipse 5px 7px at 70% 20%,var(--spot) 60%,transparent 62%),radial-gradient(ellipse 6px 4px at 45% 75%,var(--spot) 60%,transparent 62%),radial-gradient(ellipse 4px 6px at 85% 70%,var(--spot) 60%,transparent 62%);background-size:46px 46px}
 @media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
 </style>
@@ -32,297 +28,469 @@ input[type=text],input[type=number]{font:inherit;font-size:16px;min-height:44px;
 <body>
 
 <style>
-.hero{background:var(--red);color:#fff;padding-bottom:0}
-.hero h1{font-size:clamp(38px,9vw,64px);margin:0;cursor:default;user-select:none}
-.hero p{margin:.3em 0 0;opacity:.9}
-.route{position:relative;height:clamp(150px,28vw,230px);margin-top:14px}
-.route svg{position:absolute;inset:0;width:100%;height:100%}
-.strip{height:14px}
+.hero{background:var(--red);color:#fff;padding:clamp(20px,4vw,40px) max(5vw,16px) 0}
+.hero .in{max-width:920px;margin:auto}
+.top{display:flex;justify-content:space-between;align-items:flex-start;gap:12px;flex-wrap:wrap}
+.hero h1{font-size:clamp(34px,8vw,56px);margin:0;user-select:none;cursor:default}
+.hero p{margin:.25em 0 0;opacity:.9}
+.champ{display:flex;align-items:center;gap:10px;background:rgba(0,0,0,.22);border-radius:999px;padding:6px 8px 6px 14px;font-weight:700;white-space:nowrap}
+.champ .n{font:22px "Archivo Black"}.champ .dot{width:12px;height:12px;border-radius:50%}
+.route{position:relative;height:clamp(140px,26vw,210px);margin-top:10px}
+.route svg{position:absolute;inset:0;width:100%;height:100%;overflow:visible}
+.strip{height:12px}
 </style>
-<header class="band hero">
-  <div class="wrap">
-    <h1 id="title">Opération Flocon</h1>
-    <p>Lana &amp; Théo · 8 → 21 décembre · 6 pays, 7 villes, 0 bus de 15 h</p>
+<header class="hero">
+  <div class="in">
+    <div class="top">
+      <div>
+        <h1 id="title">Opération Flocon</h1>
+        <p>Lana contre Théo · 8 → 21 décembre · 5 pays</p>
+      </div>
+      <div class="champ" id="champ" aria-live="polite"></div>
+    </div>
     <div class="route"><svg id="route" role="img" aria-label="Trajet Paris, Berlin, Wrocław, Cracovie, Jasná, Prague, Vienne"></svg></div>
   </div>
 </header>
 <div class="strip leo"></div>
 
 <style>
-nav{position:sticky;top:0;z-index:5;background:var(--bg);border-bottom:1px solid var(--line)}
-.tabs{display:flex;gap:8px;overflow-x:auto;padding:10px max(5vw,16px);scroll-snap-type:x mandatory;scrollbar-width:none}
-.tabs button{flex:none;scroll-snap-align:start;min-height:44px;padding:8px 16px;border-radius:999px;border:1px solid var(--line);background:var(--card);color:var(--ink);font-weight:600;white-space:nowrap}
+nav{position:sticky;top:0;z-index:5;background:color-mix(in srgb,var(--bg) 92%,transparent);backdrop-filter:blur(8px);border-bottom:1px solid var(--line)}
+.tabs{display:flex;gap:6px;overflow-x:auto;padding:10px max(5vw,16px);scroll-snap-type:x proximity;scrollbar-width:none;max-width:1000px;margin:auto}
+.tabs::-webkit-scrollbar{display:none}
+.tabs button{flex:none;scroll-snap-align:start;min-height:42px;padding:8px 15px;border-radius:999px;border:1px solid var(--line);background:var(--card);font-weight:600;white-space:nowrap;display:flex;align-items:center;gap:6px}
 .tabs button[aria-current=true]{background:var(--ink);color:var(--bg);border-color:var(--ink)}
-.tabs button.lock{opacity:.55}
+.tabs button.lock{color:var(--mut)}
+.tabs svg{width:13px;height:13px}
 </style>
 <nav><div class="tabs" id="tabs"></div></nav>
 
 <style>
-.locked{text-align:center;padding:48px 16px}
-.locked .pad{width:88px;height:88px;border-radius:50%;margin:0 auto 18px;display:grid;place-items:center;font:28px "Archivo Black"}
-.cal{display:grid;grid-template-columns:repeat(auto-fill,minmax(88px,1fr));gap:10px}
-.day{aspect-ratio:1;border-radius:16px;border:2px solid var(--line);background:var(--card);color:var(--ink);display:grid;place-items:center;font:28px "Archivo Black";position:relative}
-.day small{position:absolute;bottom:8px;font:600 11px Inter;color:var(--mut)}
+main{padding:clamp(22px,4vw,48px) max(5vw,16px) 64px}.wrap{max-width:920px;margin:auto}
+.lead{color:var(--mut);margin:0 0 18px;max-width:62ch}
+.card{background:var(--card);border:1px solid var(--line);border-radius:20px;padding:18px}
+.stack{display:grid;gap:14px}
+.grid2{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,260px),1fr));gap:14px}
+.btn{min-height:44px;padding:10px 18px;border-radius:999px;border:0;background:var(--red);color:#fff;font-weight:700;display:inline-flex;align-items:center;justify-content:center;gap:8px}
+.btn.alt{background:var(--card);color:var(--ink);border:1px solid var(--line)}
+.btn.sm{min-height:36px;padding:6px 14px;font-size:14px}
+.row{display:flex;gap:8px;flex-wrap:wrap;align-items:center}
+input[type=text]{font:inherit;font-size:16px;min-height:44px;padding:8px 14px;border-radius:12px;border:1px solid var(--line);background:var(--bg);color:var(--ink);width:100%}
+.muted{color:var(--mut)}.small{font-size:13px}
+.seg{display:inline-grid;grid-auto-flow:column;background:var(--card);border:1px solid var(--line);border-radius:999px;padding:4px;gap:4px}
+.seg button{min-height:38px;padding:6px 18px;border-radius:999px;border:0;background:none;font-weight:700}
+.seg button[aria-pressed=true].L{background:var(--red);color:#fff}
+.seg button[aria-pressed=true].T{background:var(--tan);color:var(--dark)}
+.vs{display:grid;grid-template-columns:1fr auto 1fr;align-items:center;gap:10px;text-align:center}
+.vs .side{border-radius:18px;padding:14px 10px}
+.vs .L{background:var(--red);color:#fff}.vs .T{background:var(--tan);color:var(--dark)}
+.vs .big{font:clamp(34px,9vw,52px) "Archivo Black";line-height:1}
+.vs .x{font:16px "Archivo Black";color:var(--mut)}
+.chip{display:inline-flex;align-items:center;gap:6px;padding:3px 10px;border-radius:999px;font-size:13px;font-weight:700;white-space:nowrap}
+.chip.L{background:var(--red);color:#fff}.chip.T{background:var(--tan);color:var(--dark)}.chip.E{background:var(--line)}.chip.N{border:1px dashed var(--line);color:var(--mut)}
+details.rules{margin-top:14px}details.rules summary{cursor:pointer;font-weight:700;min-height:44px;display:flex;align-items:center}
+details.rules ul{margin:4px 0 0;padding-left:20px}
+.locked{text-align:center;padding:40px 16px}
+.locked .pad{width:96px;height:96px;border-radius:50%;margin:0 auto 18px;display:grid;place-items:center}
+.locked .pad span{width:54px;height:54px;border-radius:50%;background:var(--bg);display:grid;place-items:center}
+.ask{display:none;margin-top:10px}.ask.show{display:flex}
+</style>
+<main><div class="wrap" id="view"></div></main>
+
+<style>
+.pass{border-radius:22px;overflow:hidden;background:var(--card);border:1px solid var(--line);display:grid;grid-template-columns:minmax(0,1fr) 128px}
+.pass .main{padding:20px 22px}.pass .stub{border-left:2px dashed var(--line);display:grid;place-items:center;padding:16px}
+.pass .stub>div{background:var(--bg);border-radius:14px;padding:12px;text-align:center}
+.pass .route-txt{font:clamp(26px,6.5vw,40px) "Archivo Black";line-height:1.05;margin:6px 0 4px}
+.kv{display:grid;grid-template-columns:repeat(auto-fit,minmax(110px,1fr));gap:10px;margin-top:14px}.kv b{display:block;font-size:12px;color:var(--mut);font-weight:600}
+@media(max-width:520px){.pass{grid-template-columns:1fr}.pass .stub{border-left:0;border-top:2px dashed var(--line)}}
+.manches{list-style:none;margin:0;padding:0}.manches li{display:flex;justify-content:space-between;align-items:center;gap:10px;padding:12px 0;border-top:1px solid var(--line)}.manches li:first-child{border-top:0}
+.manches a{color:inherit;font-weight:600;text-decoration:none}
+.cal{display:grid;grid-template-columns:repeat(auto-fill,minmax(84px,1fr));gap:10px}
+.day{aspect-ratio:1;border-radius:16px;border:2px solid var(--line);background:var(--card);display:grid;place-items:center;font:28px "Archivo Black";position:relative;overflow:hidden;padding:0}
+.day small{position:absolute;bottom:7px;font:600 11px Inter;color:var(--mut)}
 .day.open{background:var(--red);color:#fff;border-color:var(--red)}.day.open small{color:#ffd9de}
+.day.ph{color:#fff;text-shadow:0 1px 6px rgba(0,0,0,.7)}.day.ph img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;opacity:.75}.day.ph span{position:relative}
 .day.today{outline:3px solid var(--tan);outline-offset:2px}
 .day:disabled{opacity:.4;cursor:not-allowed}
-.note{margin-top:20px;padding:20px;border-radius:18px;background:var(--card);border-left:6px solid var(--tan)}
+.note{margin-top:18px;padding:20px;border-radius:20px;background:var(--card);border-left:6px solid var(--tan)}
 .note .msg{font-size:18px;margin:0 0 12px}
-.chk{display:flex;gap:10px;align-items:center;min-height:44px;font-weight:600}.chk input{width:22px;height:22px;accent-color:var(--red)}
-.pass{border-radius:22px;overflow:hidden;background:var(--card);border:1px solid var(--line);display:grid;grid-template-columns:minmax(0,1fr) 120px}
-.pass .main{padding:22px}.pass .stub{border-left:2px dashed var(--line);padding:22px 14px;display:grid;align-content:center;text-align:center}
-.big{font:clamp(34px,8vw,52px) "Archivo Black";line-height:1}
-.kv{display:grid;grid-template-columns:repeat(auto-fit,minmax(120px,1fr));gap:12px;margin-top:16px}.kv b{display:block;font-size:12px;color:var(--mut);font-weight:600}
-.legs{list-style:none;padding:0;margin:22px 0 0}.legs li{display:grid;grid-template-columns:78px minmax(0,1fr);gap:12px;padding:10px 0;border-top:1px solid var(--line)}.legs time{font-weight:700;white-space:nowrap}
-@media(max-width:520px){.pass{grid-template-columns:1fr}.pass .stub{border-left:0;border-top:2px dashed var(--line)}}
-.bingo{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px}
-.cell{min-height:92px;padding:8px;border-radius:14px;border:2px solid var(--line);background:var(--card);color:var(--ink);font-size:13px;font-weight:600;line-height:1.25}
-.cell.on{background:var(--red);border-color:var(--red);color:#fff}.cell.th{border-color:var(--tan);color:#2a1a0e;text-shadow:0 0 6px #fff,0 0 3px #fff}.cell small{font-weight:400;font-size:11px}
-.rew{list-style:none;padding:0;margin:18px 0 0}.rew li{padding:10px 0;border-top:1px solid var(--line);display:flex;gap:12px;justify-content:space-between}.rew li.got{color:var(--red);font-weight:700}
-.nains{display:grid;grid-template-columns:repeat(auto-fill,minmax(130px,1fr));gap:10px;margin-top:18px}
-.nain{border-radius:14px;overflow:hidden;background:var(--card);border:1px solid var(--line)}.nain img{display:block;width:100%;aspect-ratio:1;object-fit:cover}.nain div{padding:8px;font-size:13px;font-weight:600;display:flex;justify-content:space-between;gap:6px}.nain button{border:0;background:none;color:var(--mut);min-width:28px}
-.meter{height:16px;border-radius:99px;background:var(--card);border:1px solid var(--line);overflow:hidden;margin:10px 0}.meter i{display:block;height:100%}
-.badges{display:flex;flex-wrap:wrap;gap:8px}.badge{padding:6px 12px;border-radius:99px;border:1px solid var(--line);font-size:13px;font-weight:600}.badge.on{background:var(--tan);color:#2a1a0e;border-color:var(--tan)}
-.form{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:8px;margin-top:12px}
-.dish{padding:14px 0;border-top:1px solid var(--line)}.dish h3{margin:0 0 8px;font-size:17px}
-.rate{display:grid;grid-template-columns:60px minmax(0,1fr) 34px;gap:10px;align-items:center;font-weight:600}.rate input{accent-color:var(--red);width:100%;height:32px}
-.rank{list-style:none;padding:0;counter-reset:r}.rank li{counter-increment:r;display:flex;justify-content:space-between;gap:10px;padding:10px 0;border-top:1px solid var(--line)}.rank li::before{content:counter(r);font:20px "Archivo Black";color:var(--red);width:30px}.rank li span{flex:1}
-.qcard{min-height:220px;border-radius:24px;padding:28px;display:grid;align-content:center;background:var(--ink);color:var(--bg);font-size:clamp(20px,4.5vw,26px);font-weight:700;line-height:1.3;margin:16px 0}
-.score{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:20px}.score>div{background:var(--card);border-radius:18px;padding:16px;text-align:center}.score .row{display:flex;justify-content:center;gap:10px;margin-top:8px}.score .row button{width:44px;height:44px;border-radius:50%;border:1px solid var(--line);background:var(--bg);color:var(--ink);font-size:20px}
-.step{padding:18px;border-radius:18px;background:var(--card);margin-top:12px;border:1px solid var(--line)}.step.done{opacity:.6}.step .ok{color:var(--red);font-weight:700}
-.final{padding:28px;border-radius:22px;color:#2a1a0e;margin-top:16px;font-size:19px;font-weight:600}
-.final p{background:rgba(255,255,255,.88);padding:18px;border-radius:14px;margin:0}
-.slides{display:flex;overflow-x:auto;scroll-snap-type:x mandatory;gap:12px;padding-bottom:6px}
-.slide{flex:0 0 100%;scroll-snap-align:start;min-height:300px;border-radius:24px;padding:28px;display:grid;align-content:center;color:#fff}
-.slide .big{font-size:clamp(48px,14vw,96px)}.slide p{font-size:18px;margin:.4em 0 0}
-.sl-ctl{display:flex;gap:8px;justify-content:center;margin-top:10px}
+.chk{display:flex;gap:10px;align-items:center;min-height:44px;font-weight:600}.chk input{width:22px;height:22px;accent-color:var(--red);flex:none}
+.photo{margin-top:12px;display:grid;gap:8px}.photo img{width:100%;max-width:320px;border-radius:14px;display:block}
+.file{position:relative;overflow:hidden}.file input{position:absolute;inset:0;opacity:0;cursor:pointer}
+</style>
+
+<style>
+.bingo{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:7px;margin-top:14px}
+.cell{position:relative;min-height:96px;padding:20px 6px 8px;border-radius:14px;border:2px solid var(--line);background:var(--card);font-size:13px;font-weight:600;line-height:1.2;text-align:center;overflow:hidden;hyphens:auto;-webkit-hyphens:auto;overflow-wrap:anywhere}
+@media(max-width:420px){.cell{font-size:12px;padding:20px 4px 8px}}
+.cell .tag{position:absolute;top:5px;left:0;right:0;font-size:10px;font-weight:700;letter-spacing:.02em;color:var(--mut)}
+.cell.rare{border-color:var(--tan)}.cell.duel{border-style:dashed}
+.cell.on.L{background:var(--red);border-color:var(--red);color:#fff}.cell.on.L .tag{color:#ffd9de}
+.cell.on.T{background:var(--tan);border-color:var(--tan);color:var(--dark)}.cell.on.T .tag{color:var(--dark)}
+.cell.stolen{background:repeating-linear-gradient(135deg,var(--card) 0 8px,var(--line) 8px 16px);color:var(--mut);text-decoration:line-through}
+.cell.stolen .tag{text-decoration:none;color:var(--ink)}
+.log{list-style:none;margin:0;padding:0;font-size:14px}.log li{padding:8px 0;border-top:1px solid var(--line);display:flex;gap:10px}.log time{flex:none;color:var(--mut);white-space:nowrap;font-variant-numeric:tabular-nums}
+.gage{font:clamp(20px,5vw,26px) "Archivo Black";line-height:1.2;margin:10px 0}
+.meter{height:14px;border-radius:99px;background:var(--bg);border:1px solid var(--line);overflow:hidden;margin:8px 0}.meter i{display:block;height:100%}
+.nains{display:grid;grid-template-columns:repeat(auto-fill,minmax(130px,1fr));gap:10px;margin-top:14px}
+.nain{border-radius:14px;overflow:hidden;background:var(--card);border:1px solid var(--line)}.nain .ph{aspect-ratio:1}.nain img{display:block;width:100%;height:100%;object-fit:cover}
+.nain div.b{padding:8px;font-size:13px;font-weight:600;display:flex;justify-content:space-between;align-items:center;gap:6px}.nain button{border:0;background:none;color:var(--mut);min-width:32px;min-height:32px;font-size:18px}
+.dish{padding:16px 0;border-top:1px solid var(--line)}.dish:first-of-type{border-top:0}.dish h3{margin:0 0 10px;font-size:17px}
+.rate{display:grid;grid-template-columns:minmax(0,9em) minmax(0,1fr) 30px;gap:10px;align-items:center;font-size:14px;font-weight:600;min-height:40px}
+.rate input{accent-color:var(--red);width:100%;height:32px}.rate b{text-align:right;font-variant-numeric:tabular-nums}
+table.res{width:100%;border-collapse:collapse;font-size:14px}table.res th,table.res td{padding:9px 6px;border-top:1px solid var(--line);text-align:right;white-space:nowrap}table.res th:first-child,table.res td:first-child{text-align:left;white-space:normal}
+table.res thead th{border-top:0;color:var(--mut);font-weight:600;font-size:12px}
+.qcard{min-height:210px;border-radius:24px;padding:28px;display:grid;align-content:center;background:var(--ink);color:var(--bg);font-size:clamp(20px,4.6vw,26px);font-weight:700;line-height:1.3;margin:14px 0}
+.ctr{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:8px 0;border-top:1px solid var(--line)}.ctr:first-of-type{border-top:0}
+.ctr .ctl{display:flex;align-items:center;gap:8px}.ctr .ctl b{font:22px "Archivo Black";min-width:34px;text-align:center}
+.ctr .ctl button{width:44px;height:44px;border-radius:50%;border:1px solid var(--line);background:var(--bg);font-size:20px}
+.step{padding:18px;border-radius:18px;background:var(--card);margin-top:12px;border:1px solid var(--line)}.step.done{opacity:.65}.ok{color:var(--red);font-weight:700}
+.final{padding:24px;border-radius:22px;margin-top:16px}.final p{background:rgba(255,255,255,.92);color:var(--dark);padding:18px;border-radius:14px;margin:0;font-size:19px;font-weight:600}
+.slides{display:flex;overflow-x:auto;scroll-snap-type:x mandatory;gap:12px;padding-bottom:6px;scrollbar-width:none}.slides::-webkit-scrollbar{display:none}
+.slide{flex:0 0 100%;scroll-snap-align:start;min-height:320px;border-radius:24px;padding:28px;display:grid;align-content:center;color:#fff;position:relative;overflow:hidden}
+.slide .big{font:clamp(44px,13vw,92px) "Archivo Black";line-height:1}.slide p{font-size:18px;margin:.5em 0 0;max-width:30ch}
+.slide.leo .inner{background:rgba(255,255,255,.92);color:var(--dark);border-radius:18px;padding:20px}
+.mosaic{display:grid;grid-template-columns:repeat(auto-fill,minmax(70px,1fr));gap:6px;margin-top:14px}.mosaic img{width:100%;aspect-ratio:1;object-fit:cover;border-radius:10px;display:block}
+.sl-ctl{display:flex;gap:8px;justify-content:center;align-items:center;margin-top:10px}
 .modal{position:fixed;inset:0;background:rgba(0,0,0,.5);display:none;place-items:center;z-index:20;padding:16px}.modal.show{display:grid}.modal>div{background:var(--bg);border-radius:20px;padding:22px;max-width:360px;width:100%}
 </style>
-<main class="band"><div class="wrap" id="view"></div></main>
 
 <div class="modal" id="adm"><div>
   <h3>Mode Théo</h3>
   <p class="muted small">Code pour voir toutes les étapes en avance.</p>
   <input type="text" id="admCode" autocomplete="off" aria-label="Code">
-  <div style="display:flex;gap:8px;margin-top:12px"><button class="btn" id="admOk">Valider</button><button class="btn alt" id="admNo">Fermer</button></div>
+  <div class="row" style="margin-top:12px"><button class="btn" id="admOk">Valider</button><button class="btn alt" id="admNo">Fermer</button></div>
 </div></div>
 
 <script>
 {
+/* ================= base ================= */
 const P='flocon_';
 const S={get(k,d){try{const v=localStorage.getItem(P+k);return v==null?d:JSON.parse(v)}catch(e){return d}},set(k,v){try{localStorage.setItem(P+k,JSON.stringify(v));return true}catch(e){return false}}};
-const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
-const norm=s=>String(s).toLowerCase().normalize('NFD').replace(/[̀-ͯ]/g,'').replace(/[^a-z0-9 ]/g,'').trim();
+const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const norm=s=>String(s).toLowerCase().normalize('NFD').replace(/[̀-ͯ]/g,'').replace(/[^a-z0-9 ]/g,'').replace(/\s+/g,' ').trim();
 const now=()=>{const d=new Date();return new Date(d.getFullYear(),d.getMonth(),d.getDate())};
 const D=day=>new Date(2026,11,day);
+const tday=()=>{const n=now();return n.getFullYear()===2026&&n.getMonth()===11?n.getDate():(n<D(8)?0:99)};
 let admin=false;try{admin=sessionStorage.getItem(P+'admin')==='1'}catch(e){}
 const open=day=>admin||now()>=D(day);
-const fmt=day=>day+' déc.';
+const hm=()=>{const d=new Date();return String(d.getHours()).padStart(2,'0')+':'+String(d.getMinutes()).padStart(2,'0')};
+const shuffle=a=>{a=a.slice();for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a};
+const NAME={L:'Lana',T:'Théo'},OTHER={L:'T',T:'L'};
+const chip=w=>w==null?'<span class="chip N">à jouer</span>':w==='='?'<span class="chip E">égalité</span>':`<span class="chip ${w}">${NAME[w]}</span>`;
+const LOCK='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><rect x="5" y="11" width="14" height="10" rx="2"/><path d="M8 11V8a4 4 0 0 1 8 0v3"/></svg>';
+function shrink(file){return new Promise((res,rej)=>{const img=new Image();const u=URL.createObjectURL(file);img.onload=()=>{const m=360,r=Math.min(1,m/Math.max(img.width,img.height));const c=document.createElement('canvas');c.width=Math.round(img.width*r);c.height=Math.round(img.height*r);c.getContext('2d').drawImage(img,0,0,c.width,c.height);URL.revokeObjectURL(u);res(c.toDataURL('image/jpeg',.72))};img.onerror=rej;img.src=u})}
 
+/* ================= voyage ================= */
 const STAGES=[
+ {id:'aujourdhui',name:"Aujourd'hui",day:0},
  {id:'calendrier',name:'Calendrier',day:8},
- {id:'embarquement',name:'Embarquement',day:8},
  {id:'berlin',name:'Berlin',day:9},
  {id:'wroclaw',name:'Wrocław',day:11},
  {id:'cracovie',name:'Cracovie',day:13},
  {id:'jasna',name:'Jasná',day:16},
  {id:'prague',name:'Prague',day:18},
  {id:'vienne',name:'Vienne',day:20}];
-
 const CITIES=[
- {n:'Paris',lo:2.35,la:48.86,day:8},{n:'Berlin',lo:13.40,la:52.52,day:9},{n:'Wrocław',lo:17.04,la:51.11,day:11},
- {n:'Cracovie',lo:19.94,la:50.06,day:13},{n:'Jasná',lo:19.60,la:48.97,day:16},{n:'Prague',lo:14.42,la:50.08,day:18},{n:'Vienne',lo:16.37,la:48.21,day:20}];
+ {n:'Paris',lo:2.35,la:48.86,from:0,to:8},{n:'Berlin',lo:13.40,la:52.52,from:9,to:10},{n:'Wrocław',lo:17.04,la:51.11,from:11,to:12},
+ {n:'Cracovie',lo:19.94,la:50.06,from:13,to:15},{n:'Jasná',lo:19.60,la:48.97,from:16,to:17},{n:'Prague',lo:14.42,la:50.08,from:18,to:19},{n:'Vienne',lo:16.37,la:48.21,from:20,to:21}];
+const LEGS=[
+ {d:8,a:'Paris',b:'Berlin',m:'Bus de nuit'},{d:11,a:'Berlin',b:'Wrocław',m:'Train'},{d:13,a:'Wrocław',b:'Cracovie',m:'Train'},
+ {d:16,a:'Cracovie',b:'Jasná',m:'Cap sur les Tatras'},{d:17,a:'Jasná',b:'Prague',m:'Train de nuit'},{d:20,a:'Prague',b:'Vienne',m:'Train'},{d:21,a:'Vienne',b:'Beauvais',m:'Vol de 6 h 15'}];
+const ABBR={Paris:'PAR',Berlin:'BER',Wrocław:'WRO',Cracovie:'KRK',Jasná:'JAS',Prague:'PRG',Vienne:'VIE',Beauvais:'BVA'};
+const cityNow=()=>{const d=tday();return CITIES.find(c=>d>=c.from&&d<=c.to)};
 
-/* ---------- contenu ---------- */
+/* ================= contenu ================= */
 const CAL={
- 8:['C\'est parti. 14 jours, 5 pays, toi et moi. Je t\'ai préparé une petite surprise pour chaque étape.','Dormir au moins 4 h dans le bus'],
- 9:['Berlin ! Premier duel : le bingo. Ouvre l\'onglet Berlin, et que la meilleure gagne.','Prendre une photo avec un Ampelmann'],
- 10:['Le marché de Noël, c\'est ce soir. Vin chaud pour moi, chocolat chaud pour toi, comme d\'hab.','Trouver le meilleur chocolat chaud de Berlin'],
- 11:['Wrocław. Il paraît que des centaines de nains se cachent dans la ville. À toi de jouer.','Trouver le premier nain avant midi'],
- 12:['Deuxième jour de chasse. Après l\'Asie et les Balkans, on ajoute la Pologne à notre carte.','Atteindre 10 nains'],
- 13:['Cracovie. On ouvre le duel des pierogi. Note sans tricher.','Manger une zapiekanka'],
- 14:['Petit rappel : tu es la meilleure copilote du monde. Même sans permis poids lourd.','Dire « dziękuję » à un serveur'],
- 15:['Dernière journée à Cracovie. Demain, les pistes.','Laisser le hasard choisir le resto'],
- 16:['Jasná ! Location des skis ce soir. Les cartes du télésiège sont prêtes.','Tirer la première carte'],
- 17:['Journée ski. Je compte les chutes, toi aussi, et on verra qui gagne.','Faire une descente entière sans tomber'],
- 18:['Prague. J\'ai caché quelque chose dans la ville. Ouvre l\'onglet Prague.','Commencer le jeu de piste'],
- 19:['Week-end à Prague avec Thomas. Profite, c\'est presque la fin.','Finir le jeu de piste'],
- 20:['Vienne, dernière ville. Ce soir, on regarde notre voyage en chiffres.','Ouvrir le récap'],
- 21:['Vol à 6 h 15. Merci pour ce voyage. On recommence quand tu veux.','Dormir dans l\'avion']};
+ 8:["C'est parti. 14 jours, 5 pays, toi et moi. Et cette fois, c'est un championnat : quatre manches, un seul vainqueur à Vienne.",'Dormir au moins 4 h dans le bus'],
+ 9:["Berlin ! Première manche : le bingo. Chacun sa grille, et certaines cases peuvent se voler. Je ne vais pas te faire de cadeau.",'Prendre une photo avec un Ampelmann'],
+ 10:["Marché de Noël ce soir. Vin chaud pour moi, chocolat chaud pour toi, comme d'hab. Pense à clôturer le bingo avant le train de demain.",'Trouver le meilleur chocolat chaud de Berlin'],
+ 11:["Wrocław. Deuxième manche : des centaines de nains se cachent dans la ville. Chaque nain compte pour celui qui le voit en premier.",'Trouver le premier nain avant midi'],
+ 12:["Dernier jour de chasse. Après l'Asie et les Balkans, on ajoute la Pologne à notre carte.",'Atteindre 10 nains à deux'],
+ 13:["Cracovie. Troisième manche : devine la note. Tu crois me connaître ? On va voir.",'Manger une zapiekanka'],
+ 14:["Petit rappel : tu es la meilleure copilote du monde.",'Dire « dziękuję » à un serveur'],
+ 15:["Dernière journée à Cracovie. Demain, les pistes. Prépare-toi à perdre.",'Laisser le hasard choisir le resto'],
+ 16:["Jasná ! Quatrième manche : le ski. Premier en bas, ça rapporte. Une chute, ça coûte.",'Tirer la première carte du télésiège'],
+ 17:["Journée ski. Ce soir, train de nuit pour Prague. Fais le compte des chutes honnêtement.",'Faire une descente entière sans tomber'],
+ 18:["Prague. Pas de duel ici : j'ai caché quelque chose dans la ville, rien que pour toi. Ouvre l'onglet Prague.",'Commencer le jeu de piste'],
+ 19:["Week-end à Prague avec Thomas. Profite, c'est presque la fin.",'Finir le jeu de piste'],
+ 20:["Vienne, dernière ville. Ce soir, on découvre qui a gagné le championnat.",'Ouvrir le récap'],
+ 21:["Vol à 6 h 15. Merci pour ce voyage. On recommence quand tu veux.",'Dormir dans l\'avion']};
 
-const BINGO=['Un Ampelmann','Une currywurst','Un bout du Mur','La porte de Brandebourg','Un marché de Noël','Un chocolat chaud','Un döner','Un U-Bahn jaune','Un Photoautomat','La tour de la télé','Un ours de Berlin','Checkpoint Charlie','Un bretzel géant','L\'East Side Gallery','La Spree au coucher du soleil','Un selfie de nous deux'];
+const POOL_C=['Un Ampelmann vert','Un Ampelmann rouge','Une currywurst','Un döner','Un U-Bahn jaune','Un tram jaune','Un bretzel','Un cœur en pain d\'épices','Un sapin de Noël géant','Quelqu\'un avec un vin chaud','Un chocolat chaud','Un ours de Berlin peint','Un Späti','Une bouteille de Club-Mate','Un chien dans le métro','Un graffiti géant','La tour de la télé au loin','Un pont sur la Spree','Un vélo en libre-service','Une file devant un club','Un manège de Noël','Un joggeur par 0 °C','Un stand de saucisses','Un pigeon dans une gare','Un bonnet à pompon','Une patinoire'];
+const POOL_R=['La porte de Brandebourg','Checkpoint Charlie','Un bout du Mur','La fresque du baiser à l\'East Side Gallery','Un Photoautomat','Une Trabant','La coupole du Reichstag','La ligne de pavés du Mur au sol','Un Père Noël'];
+const GAGES=['Porter les deux sacs jusqu\'à Wrocław','Offrir le dessert ce soir','Masser les pieds de l\'autre pendant 10 min','Commander tout le dîner en allemand','Laisser l\'autre choisir ta tenue demain','Payer les cafés jusqu\'à Cracovie','Faire un selfie avec un inconnu','Chanter un refrain dans le tram'];
+const GAGES_FIN=['Offrir le dernier dîner à Vienne','Payer le premier resto au retour','Organiser le prochain week-end en entier','Faire le petit-déj au lit au retour'];
 
 const DISHES=['Pierogi','Zapiekanka','Oscypek grillé','Obwarzanek','Żurek','Kremówka'];
-
 const QUESTIONS=['Quel moment de nos voyages tu revivrais demain ?','Si on partait un mois de plus, on irait où ?','Qu\'est-ce que tu as pensé de moi la première fois ?','Quelle habitude de moi tu trouves la plus bizarre ?','Ton plat préféré de tous nos voyages ?','Qu\'est-ce que tu veux absolument faire en 2027 ?','Une chose que tu n\'as jamais osé me demander ?','Le pire logement qu\'on ait eu, et pourquoi on rigole encore ?','Si on ouvrait un truc ensemble, ce serait quoi ?','Quel petit détail te fait sentir aimée ?','Trois mots pour décrire ce voyage jusqu\'ici ?','Une compétence que tu aimerais que je t\'apprenne ?','Une compétence que tu aimerais m\'apprendre ?','Notre appart idéal ressemble à quoi ?','Le souvenir d\'enfance que tu racontes le plus ?','Si on avait un chat ensemble, il s\'appellerait comment ?','Qu\'est-ce qui te rend fière de toi cette année ?','Le voyage de rêve sans limite de budget ?','Une chanson qui te fait penser à nous ?','Qu\'est-ce que tu veux qu\'on fasse plus souvent ?','Ta plus grande peur, en vrai ?','Le moment où tu as le plus ri avec moi ?','Si tu pouvais changer une chose dans ta vie demain ?','Où tu te vois dans 5 ans ?'];
-
 const HUNT=[
- {q:'Place de la Vieille-Ville. Toutes les heures, l\'horloge astronomique s\'anime et un personnage tire une cloche. Qui est-ce ?',a:['squelette','la mort','mort','skeleton'],h:'Il n\'a plus beaucoup de chair sur les os.'},
+ {q:"Place de la Vieille-Ville. Toutes les heures, l'horloge astronomique s'anime et un personnage tire une cloche. Qui est-ce ?",a:['squelette','la mort','mort','skeleton'],h:"Il n'a plus beaucoup de chair sur les os."},
  {q:'Traverse le pont Charles et compte les statues qui le bordent. Combien ?',a:['30','trente'],h:'Entre 25 et 35.'},
  {q:'Côté Malá Strana, trouve le mur couvert de graffitis en hommage à un chanteur. De quel groupe faisait-il partie ?',a:['beatles','the beatles','les beatles'],h:'Yellow Submarine.'},
- {q:'Monte au château. Sa grande cathédrale porte le nom d\'un saint. Lequel ?',a:['guy','saint guy','vit','vitus','saint vit','st guy'],h:'En tchèque : Svatý Vít.'},
+ {q:"Monte au château. Sa grande cathédrale porte le nom d'un saint. Lequel ?",a:['guy','saint guy','vit','vitus','saint vit','st guy','saint vitus'],h:'En tchèque : Svatý Vít.'},
  {q:'Dernière étape. Retourne au milieu du pont Charles et appelle-moi.',a:['ok','oui','pont'],h:'Tape « ok » quand tu y es.'}];
 const FINAL='À PERSONNALISER PAR THÉO : ton message final ici.';
 
-/* ---------- route ---------- */
+/* ================= manches ================= */
+function cmp(a,b,low){if(a===b)return '=';return (low?a<b:a>b)?'L':'T'}
+const BINGO_PTS={c:1,r:3,d:2,line:3,first:5};
+function bingoState(){return S.get('b1v1',null)}
+function bingoLines(st,p){const t=st.ticks[p],L=[];for(let i=0;i<4;i++){L.push([0,1,2,3].map(j=>i*4+j));L.push([0,1,2,3].map(j=>j*4+i))}L.push([0,5,10,15],[3,6,9,12]);return L.filter(l=>l.every(k=>t[k])).length}
+function bingoScore(st,p){let s=0;st.g[p].forEach((c,i)=>{if(st.ticks[p][i])s+=c.d?BINGO_PTS.d:c.r?BINGO_PTS.r:BINGO_PTS.c});return s+bingoLines(st,p)*BINGO_PTS.line+(st.first===p?BINGO_PTS.first:0)}
+const MANCHES=[
+ {id:'berlin',n:'Bingo de Berlin',w(){const st=bingoState();if(!st||!st.ticks.L.concat(st.ticks.T).some(Boolean))return null;return cmp(bingoScore(st,'L'),bingoScore(st,'T'))}},
+ {id:'wroclaw',n:'Chasse aux nains',w(){const l=S.get('nains2',[]);if(!l.length)return null;return cmp(l.filter(x=>x.o==='L').length,l.filter(x=>x.o==='T').length)}},
+ {id:'cracovie',n:'Devine la note',w(){const r=devineRes();return r.n?cmp(r.e.L,r.e.T,true):null}},
+ {id:'jasna',n:'Duel de ski',w(){const k=S.get('ski',{L:{p:0,c:0},T:{p:0,c:0}});if(!k.L.p&&!k.L.c&&!k.T.p&&!k.T.c)return null;return cmp(k.L.p-k.L.c,k.T.p-k.T.c)}}];
+function champ(){const s={L:0,T:0};MANCHES.forEach(m=>{const w=m.w();if(w==='L'||w==='T')s[w]++});return s}
+
+/* ================= en-tête ================= */
+function drawChamp(){const c=champ();document.getElementById('champ').innerHTML=`<span>Lana</span><span class="n">${c.L}</span><span class="dot" style="background:#fff"></span><span class="n">${c.T}</span><span>Théo</span>`}
 function drawRoute(){
  const s=document.getElementById('route');const W=s.clientWidth,H=s.clientHeight;if(!W)return;
- const lo=[1,21],la=[47.8,53];const pad=W<520?22:40;
- const pts=CITIES.map(c=>({...c,x:pad+(c.lo-lo[0])/(lo[1]-lo[0])*(W-2*pad),y:14+(la[1]-c.la)/(la[1]-la[0])*(H-40)}));
- const path=pts.map((p,i)=>(i?'L':'M')+p.x.toFixed(1)+' '+p.y.toFixed(1)).join(' ');
- const small=W<520;
- s.innerHTML=`<path d="${path}" fill="none" stroke="rgba(255,255,255,.35)" stroke-width="3" stroke-dasharray="2 7" stroke-linecap="round"/>`+
- pts.map(p=>{const on=open(p.day);return `<circle cx="${p.x}" cy="${p.y}" r="${on?8:6}" fill="${on?'#d9a25b':'rgba(255,255,255,.25)'}" stroke="#fff" stroke-width="2"/>`+
- `<text x="${p.x}" y="${p.y+(p.n==='Prague'||p.n==='Paris'?-14:24)}" fill="#fff" font-size="${small?11:13}" font-weight="700" text-anchor="middle" font-family="Inter">${small&&p.n==='Wrocław'?'Wro.':p.n}</text>`}).join('');
+ const lo=[1,21],la=[47.8,53],pad=W<520?24:44,padR=W<520?64:90,small=W<520,here=cityNow();
+ const LBL={Paris:[0,24,'middle'],Berlin:[0,-20,'middle'],'Wrocław':[14,-8,'start'],Cracovie:[14,5,'start'],'Jasná':[0,26,'middle'],Prague:[-14,5,'end'],Vienne:[0,26,'middle']};
+ const pts=CITIES.map(c=>({...c,x:pad+(c.lo-lo[0])/(lo[1]-lo[0])*(W-pad-padR),y:16+(la[1]-c.la)/(la[1]-la[0])*(H-44)}));
+ const d=pts.map((p,i)=>(i?'L':'M')+p.x.toFixed(1)+' '+p.y.toFixed(1)).join(' ');
+ const done=pts.filter(p=>open(p.from||8));const dd=done.map((p,i)=>(i?'L':'M')+p.x.toFixed(1)+' '+p.y.toFixed(1)).join(' ');
+ s.innerHTML=`<path d="${d}" fill="none" stroke="rgba(255,255,255,.3)" stroke-width="3" stroke-dasharray="2 7" stroke-linecap="round"/>`+(done.length>1?`<path d="${dd}" fill="none" stroke="#fff" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>`:'')+
+ pts.map(p=>{const on=open(p.from||8),cur=here&&here.n===p.n;const [dx,dy,an]=LBL[p.n];
+  return (cur?`<circle cx="${p.x}" cy="${p.y}" r="15" fill="none" stroke="#d9a25b" stroke-width="3"/>`:'')+`<circle cx="${p.x}" cy="${p.y}" r="${on?7:5}" fill="${on?'#d9a25b':'rgba(255,255,255,.25)'}" stroke="#fff" stroke-width="2"/>`+
+  `<text x="${p.x+dx*(cur&&dx?1.4:1)}" y="${p.y+dy*(cur?1.25:1)}" fill="#fff" font-size="${small?11:13}" font-weight="${cur?800:600}" text-anchor="${an}" font-family="Inter">${p.n}</text>`}).join('');
 }
-const ro=new ResizeObserver(drawRoute);ro.observe(document.getElementById('route'));
+const routeRO=new ResizeObserver(drawRoute);routeRO.observe(document.getElementById('route'));
 
-/* ---------- navigation ---------- */
+/* ================= navigation ================= */
 const tabs=document.getElementById('tabs'),view=document.getElementById('view');
-let cur='calendrier';
-function renderTabs(){tabs.innerHTML=STAGES.map(s=>`<button data-id="${s.id}" class="${open(s.day)?'':'lock'}" aria-current="${s.id===cur}">${open(s.day)?'':'🔒 '}${s.name}</button>`).join('')}
-tabs.addEventListener('click',e=>{const b=e.target.closest('button');if(b){location.hash=b.dataset.id}});
-function route(){const h=location.hash.slice(1);cur=STAGES.some(s=>s.id===h)?h:defaultStage();renderTabs();render();const b=tabs.querySelector('[aria-current=true]');if(b)b.scrollIntoView({inline:'center',block:'nearest'})}
-function defaultStage(){let id='calendrier';for(const s of STAGES.slice(1))if(open(s.day)&&!admin)id=s.id;return now()<D(8)?'calendrier':id}
-window.addEventListener('hashchange',route);
+let cur='aujourdhui';
+function renderTabs(){tabs.innerHTML=STAGES.map(s=>`<button data-id="${s.id}" class="${open(s.day)?'':'lock'}" aria-current="${s.id===cur}">${open(s.day)?'':LOCK}${s.name}</button>`).join('')}
+tabs.addEventListener('click',e=>{const b=e.target.closest('button');if(b)go(b.dataset.id)});
+function go(id){if(location.hash.slice(1)===id)route();else location.hash=id}
+function route(){const h=location.hash.slice(1);cur=STAGES.some(s=>s.id===h)?h:'aujourdhui';renderTabs();render();const b=tabs.querySelector('[aria-current=true]');if(b)b.scrollIntoView({inline:'center',block:'nearest'})}
+window.addEventListener('hashchange',()=>{route();window.scrollTo({top:document.querySelector('nav').offsetTop})});
+function refresh(){drawChamp();render()}
+function render(){const s=STAGES.find(x=>x.id===cur);if(!open(s.day)){view.innerHTML=`<div class="locked"><div class="pad leo"><span>${LOCK.replace('<svg','<svg width="26" height="26"')}</span></div><h2>${esc(s.name)}</h2><p class="muted">Patience… cette étape s'ouvre le ${s.day} décembre.</p></div>`;return}
+ ({aujourdhui:vToday,calendrier:vCal,berlin:vBingo,wroclaw:vNains,cracovie:vDevine,jasna:vSki,prague:vHunt,vienne:vWrap})[cur]()}
 
-function lockView(s){return `<div class="locked"><div class="pad leo"></div><h2>${esc(s.name)}</h2><p class="muted">Patience… cette étape s'ouvre le ${fmt(s.day)}.</p></div>`}
+/* ================= aujourd'hui ================= */
+function vToday(){
+ const d=tday(),here=cityNow();
+ const next=LEGS.find(l=>l.d>=Math.max(d,8)&&(l.d>d||d===8&&l.d===8))||LEGS.find(l=>l.d>=d);
+ const nextG=STAGES.find(s=>s.day>0&&s.day<=Math.max(d,8)&&MANCHES.some(m=>m.id===s.id)&&CITIES.find(c=>c.n===s.name&&d>=c.from&&d<=c.to));
+ const days=next?Math.round((D(next.d)-now())/864e5):0;
+ const c=champ();
+ const head=d===0?`J-${Math.round((D(8)-now())/864e5)} avant le départ`:d>21?'Le voyage est terminé':`Jour ${d-7} sur 14${here?' · '+here.n:''}`;
+ view.innerHTML=`<p class="muted" style="margin:0 0 4px;font-weight:600">${esc(head)}</p><h2>${d>=8&&d<=21?'Bonjour Lana':'Opération Flocon'}</h2>
+ <div class="stack" style="margin-top:14px">
+ ${next?`<div class="pass"><div class="main"><div class="small muted">Prochain trajet · ${next.d} décembre</div><div class="route-txt">${ABBR[next.a]} → ${ABBR[next.b]}</div><div class="muted">${esc(next.a)} → ${esc(next.b)}</div>
+ <div class="kv"><div><b>Passagère</b>Lana</div><div><b>Siège</b>À côté de Théo</div><div><b>Transport</b>${esc(next.m)}</div></div></div>
+ <div class="stub leo"><div><div class="small muted">départ</div><div style="font:26px 'Archivo Black'">${days>0?'J-'+days:"Aujourd'hui"}</div></div></div></div>`:''}
+ <div class="grid2">
+  <div class="card"><h3>Case du jour</h3><p class="muted" style="margin:0 0 12px">${d>=8&&d<=21?(S.get('cal',{})[d]?'Déjà ouverte. Tu peux ajouter ta photo du jour.':'Pas encore ouverte.'):'Le calendrier s\'ouvre le 8 décembre.'}</p><button class="btn" id="tCal" ${d>=8&&d<=21||admin?'':'disabled'}>Ouvrir la case${d>=8&&d<=21?' du '+d:''}</button></div>
+  <div class="card"><h3>Manche du jour</h3><p class="muted" style="margin:0 0 12px">${nextG?esc(MANCHES.find(m=>m.id===nextG.id).n)+' à '+esc(nextG.name):d===18||d===19?'Pas de duel à Prague : un jeu de piste rien que pour toi.':d===20?'Ce soir, le verdict.':'Pas de manche aujourd\'hui.'}</p>${nextG?`<button class="btn" data-go="${nextG.id}">Jouer</button>`:d===18||d===19?'<button class="btn" data-go="prague">Le jeu de piste</button>':d===20?'<button class="btn" data-go="vienne">Le récap</button>':''}</div>
+ </div>
+ <div class="card"><div class="row" style="justify-content:space-between"><h3 style="margin:0">Le championnat</h3><span class="small muted">Lana ${c.L} – ${c.T} Théo</span></div>
+ <ul class="manches" style="margin-top:8px">${MANCHES.map(m=>{const s=STAGES.find(x=>x.id===m.id);return `<li><a href="#${m.id}">${esc(m.n)} <span class="small muted">· ${s.name}, ${s.day} déc.</span></a>${open(s.day)?chip(m.w()):'<span class="chip N">'+s.day+' déc.</span>'}</li>`}).join('')}</ul>
+ <p class="small muted" style="margin:10px 0 0">Le perdant du championnat a un gage à Vienne.</p></div>
+ </div>`;
+ const tc=document.getElementById('tCal');if(tc)tc.onclick=()=>{if(d>=8&&d<=21){calSel=d;const o=S.get('cal',{});o[d]=1;S.set('cal',o)}go('calendrier')};
+ view.querySelectorAll('[data-go]').forEach(b=>b.onclick=()=>go(b.dataset.go));
+}
 
-function render(){const s=STAGES.find(x=>x.id===cur);if(!open(s.day)){view.innerHTML=lockView(s);return}({calendrier:vCal,embarquement:vPass,berlin:vBingo,wroclaw:vNains,cracovie:vDuel,jasna:vSki,prague:vHunt,vienne:vWrap})[cur]()}
-
-/* ---------- calendrier ---------- */
+/* ================= calendrier ================= */
 let calSel=null;
 function vCal(){
- const opened=S.get('cal',{}),done=S.get('defis',{});const t=now().getDate();
+ const opened=S.get('cal',{}),done=S.get('defis',{}),ph=S.get('photos',{}),t=tday();
  const days=Object.keys(CAL).map(Number);
- view.innerHTML=`<h2>Le calendrier du voyage</h2><p class="muted">Une case par jour, du 8 au 21. Pas le droit d'ouvrir celle de demain.</p>
- <div class="cal">${days.map(d=>`<button class="day ${opened[d]?'open':''} ${t===d&&now().getMonth()===11?'today':''}" data-d="${d}" ${open(d)?'':'disabled'} aria-label="${d} décembre">${d}<small>${opened[d]?(done[d]?'défi ✓':'ouvert'):'déc.'}</small></button>`).join('')}</div>
+ view.innerHTML=`<h2>Le calendrier du voyage</h2><p class="lead">Une case par jour, du 8 au 21. Un mot, un défi à deux, et une photo du jour pour le récap final.</p>
+ <div class="cal">${days.map(d=>`<button class="day ${opened[d]?'open':''} ${ph[d]?'ph':''} ${t===d?'today':''}" data-d="${d}" ${open(d)?'':'disabled'} aria-label="${d} décembre">${ph[d]?`<img src="${esc(ph[d])}" alt="">`:''}<span>${d}</span><small>${opened[d]?(done[d]?'défi réussi':'ouvert'):'déc.'}</small></button>`).join('')}</div>
  <div id="calNote"></div>`;
- view.querySelector('.cal').onclick=e=>{const b=e.target.closest('.day');if(!b||b.disabled)return;const d=+b.dataset.d;const o=S.get('cal',{});o[d]=1;S.set('cal',o);calSel=d;vCal()};
- if(calSel&&CAL[calSel]){const [m,f]=CAL[calSel];const n=document.getElementById('calNote');
-  n.innerHTML=`<div class="note"><p class="small muted">${calSel} décembre</p><p class="msg">${esc(m)}</p><label class="chk"><input type="checkbox" id="defi" ${done[calSel]?'checked':''}> Défi : ${esc(f)}</label></div>`;
-  document.getElementById('defi').onchange=e=>{const x=S.get('defis',{});x[calSel]=e.target.checked?1:0;S.set('defis',x);vCal()}}
+ view.querySelector('.cal').onclick=e=>{const b=e.target.closest('.day');if(!b||b.disabled)return;const d=+b.dataset.d;const o=S.get('cal',{});o[d]=1;S.set('cal',o);calSel=d;vCal();document.getElementById('calNote').scrollIntoView({behavior:'smooth',block:'nearest'})};
+ if(calSel&&CAL[calSel]&&open(calSel)){const [m,f]=CAL[calSel];const notes=S.get('notes',{});const n=document.getElementById('calNote');
+  n.innerHTML=`<div class="note"><p class="small muted" style="margin:0 0 6px">${calSel} décembre</p><p class="msg">${esc(m)}</p>
+  <label class="chk"><input type="checkbox" id="defi" ${done[calSel]?'checked':''}> Défi : ${esc(f)}</label>
+  <div class="photo">${ph[calSel]?`<img src="${esc(ph[calSel])}" alt="Photo du ${calSel} décembre">`:''}
+  <div class="row"><span class="btn alt sm file">${ph[calSel]?'Changer la photo':'Ajouter la photo du jour'}<input type="file" accept="image/*" id="phIn" aria-label="Photo du jour"></span>${ph[calSel]?'<button class="btn alt sm" id="phDel">Retirer</button>':''}</div>
+  <input type="text" id="noteIn" maxlength="90" placeholder="Le moment du jour, en une phrase" value="${esc(notes[calSel]||'')}" aria-label="Le moment du jour"><p class="small muted" id="phMsg" style="margin:0"></p></div></div>`;
+  document.getElementById('defi').onchange=e=>{const x=S.get('defis',{});x[calSel]=e.target.checked?1:0;S.set('defis',x);vCal()};
+  document.getElementById('phIn').onchange=async e=>{const f=e.target.files[0];if(!f)return;try{const p=await shrink(f);const x=S.get('photos',{});x[calSel]=p;if(!S.set('photos',x)){document.getElementById('phMsg').textContent='Mémoire du téléphone pleine, photo non enregistrée.';return}vCal()}catch(err){document.getElementById('phMsg').textContent='Photo illisible, essaie une autre.'}};
+  const del=document.getElementById('phDel');if(del)del.onclick=()=>{const x=S.get('photos',{});delete x[calSel];S.set('photos',x);vCal()};
+  document.getElementById('noteIn').onchange=e=>{const x=S.get('notes',{});x[calSel]=e.target.value.trim();S.set('notes',x)}}
 }
 
-/* ---------- embarquement ---------- */
-function vPass(){
- const legs=[[8,'Paris → Berlin','Bus de nuit'],[11,'Berlin → Wrocław','Train'],[13,'Wrocław → Cracovie','Train'],[16,'Cracovie → Jasná','Les montagnes'],[17,'Jasná → Prague','Train de nuit'],[20,'Prague → Vienne','Train'],[21,'Vienne → Beauvais','Vol 6 h 15']];
- const next=CITIES.find(c=>D(c.day)>now());
- const days=next?Math.round((D(next.day)-now())/864e5):0;
- view.innerHTML=`<h2>Ta carte d'embarquement</h2>
- <div class="pass"><div class="main"><p class="small muted">Opération Flocon · classe complice</p><div class="big">PAR → VIE</div>
- <div class="kv"><div><b>Passagère</b>Lana</div><div><b>Siège</b>À côté de Théo</div><div><b>Bagages</b>Trop de pulls</div><div><b>Dress code</b>Léopard conseillé</div></div></div>
- <div class="stub leo"><div style="background:var(--bg);border-radius:14px;padding:12px"><div class="small muted">Prochaine ville</div><div style="font:22px 'Archivo Black'">${next?esc(next.n):'Maison'}</div><div class="small">${next?(days?'dans '+days+' j':'aujourd\'hui'):'bon retour'}</div></div></div></div>
- <ul class="legs">${legs.map(l=>`<li><time>${l[0]} déc.</time><span>${open(l[0])?`<b>${esc(l[1])}</b> · <span class="muted">${esc(l[2])}</span>`:'<span class="muted">Destination secrète, s\'ouvre le '+l[0]+' déc.</span>'}</span></li>`).join('')}</ul>`;
-}
-
-/* ---------- bingo ---------- */
-function linesOf(g,w){const L=[];for(let i=0;i<4;i++){L.push([0,1,2,3].map(j=>i*4+j));L.push([0,1,2,3].map(j=>j*4+i))}L.push([0,5,10,15],[3,6,9,12]);return L.filter(l=>l.every(k=>g[k]===w)).length}
+/* ================= bingo 1v1 ================= */
+let bView='L';
+function newBingo(){
+ const c=shuffle(POOL_C),r=shuffle(POOL_R);
+ const shared=c.slice(0,4).map(t=>({t,d:1}));
+ const mk=(cs,rs)=>shuffle(shared.concat(cs.map(t=>({t})),rs.map(t=>({t,r:1}))));
+ const st={g:{L:mk(c.slice(4,13),r.slice(0,3)),T:mk(c.slice(13,22),r.slice(3,6))},ticks:{L:Array(16).fill(0),T:Array(16).fill(0)},first:null,log:[],over:false,gage:null};
+ S.set('b1v1',st);return st}
+function stolenBy(st,p,i){const c=st.g[p][i];if(!c.d)return null;const o=OTHER[p];const j=st.g[o].findIndex(x=>x.t===c.t);return st.ticks[o][j]?o:null}
 function vBingo(){
- const g=S.get('bingo2',[]),first=S.get('bingoFirst',null);
- const nL=g.filter(x=>x==='L').length,nT=g.filter(x=>x==='T').length,full=nL+nT===16;
- const lead=nL===nT?'Égalité':(nL>nT?'Lana':'Théo')+' mène';
- view.innerHTML=`<h2>Bingo Berlin</h2><p class="muted">Une seule grille, deux joueurs. Le premier qui repère un élément crie « Bingo ! » et prend la case : touche une fois pour Lana, deux fois pour Théo, trois fois pour libérer. Le premier à faire une ligne de sa couleur gagne.</p>
- <div class="score" style="margin:0 0 14px"><div style="border:3px solid var(--red)"><b>Lana</b><div class="big">${nL}</div><div class="small">${linesOf(g,'L')} ligne(s)</div></div><div style="border:3px solid var(--tan)"><b>Théo</b><div class="big">${nT}</div><div class="small">${linesOf(g,'T')} ligne(s)</div></div></div>
- <div class="bingo">${BINGO.map((b,i)=>`<button class="cell ${g[i]==='L'?'on':g[i]==='T'?'leo th':''}" data-i="${i}">${esc(b)}${g[i]?`<br><small>${g[i]==='L'?'Lana':'Théo'}</small>`:''}</button>`).join('')}</div>
- ${first?`<div class="note"><p class="msg"><b>${first==='L'?'Lana':'Théo'}</b> a fait la première ligne ! ${first==='L'?'Elle':'Il'} choisit le resto du soir.</p></div>`:''}
- <ul class="rew"><li><span>Première ligne</span><span>Choisit le resto du soir</span></li><li><span>Le plus de cases au départ du train</span><span>Le perdant offre le dessert</span></li><li class="${full?'got':''}"><span>Grille pleine</span><span>${full?lead+' · ':''}Le perdant porte les deux sacs jusqu'à Wrocław</span></li></ul>
- <p style="margin-top:14px"><button class="btn alt" id="breset">Remettre la grille à zéro</button></p>`;
- view.querySelector('.bingo').onclick=e=>{const b=e.target.closest('.cell');if(!b)return;const x=S.get('bingo2',[]);const i=+b.dataset.i;x[i]=x[i]==null?'L':x[i]==='L'?'T':null;S.set('bingo2',x);
-  if(!S.get('bingoFirst',null)){if(linesOf(x,'L'))S.set('bingoFirst','L');else if(linesOf(x,'T'))S.set('bingoFirst','T')}vBingo()};
- document.getElementById('breset').onclick=()=>{S.set('bingo2',[]);S.set('bingoFirst',null);vBingo()};
+ const st=bingoState()||newBingo();const started=st.ticks.L.concat(st.ticks.T).some(Boolean);
+ const sc={L:bingoScore(st,'L'),T:bingoScore(st,'T')},ln={L:bingoLines(st,'L'),T:bingoLines(st,'T')};
+ const p=bView,g=st.g[p];
+ const win=cmp(sc.L,sc.T);
+ view.innerHTML=`<h2>Bingo de Berlin</h2><p class="lead">Manche 1 du championnat. Chacun sa grille de 16 cases. Les cases « duel » sont dans les deux grilles : le premier qui la voit la prend, et la vole à l'autre.</p>
+ <div class="vs"><div class="side L"><div class="lbl">Lana</div><div class="big">${sc.L}</div><div class="small">${ln.L} ligne${ln.L>1?'s':''}</div></div><div class="x">VS</div><div class="side T"><div class="lbl">Théo</div><div class="big">${sc.T}</div><div class="small">${ln.T} ligne${ln.T>1?'s':''}</div></div></div>
+ ${st.over?`<div class="note" style="border-color:var(--red)"><p class="msg"><b>${win==='='?'Égalité parfaite !':NAME[win]+' gagne le bingo !'}</b> ${sc.L} à ${sc.T}.</p>${win==='='?'':`<p style="margin:0">Gage pour ${NAME[OTHER[win]]} :</p><div class="gage">${st.gage?esc(st.gage):'…'}</div>`}<div class="row">${win!=='='?`<button class="btn" id="bGage">${st.gage?'Retirer un autre gage':'Tirer le gage'}</button>`:''}<button class="btn alt" id="bReopen">Rouvrir la partie</button></div></div>`:''}
+ <div class="row" style="justify-content:space-between;margin-top:18px"><div class="seg" role="group" aria-label="Grille affichée"><button class="L" data-p="L" aria-pressed="${p==='L'}">Grille de Lana</button><button class="T" data-p="T" aria-pressed="${p==='T'}">Grille de Théo</button></div><span class="small muted">Touche une case quand tu la vois</span></div>
+ <div class="bingo" id="bg">${g.map((c,i)=>{const sb=stolenBy(st,p,i),on=st.ticks[p][i];const tag=sb?'volée par '+NAME[sb]:c.d?'duel · 2 pts':c.r?'rare · 3 pts':'1 pt';
+  return `<button class="cell ${c.r?'rare':''} ${c.d?'duel':''} ${on?'on '+p:''} ${sb?'stolen':''}" data-i="${i}" ${sb||st.over?'disabled':''} aria-pressed="${!!on}"><span class="tag">${tag}</span><span>${esc(c.t)}</span></button>`}).join('')}</div>
+ ${!st.over?`<div class="row" style="margin-top:16px">${started?`<button class="btn alt" id="bEnd">Terminer la partie</button>`:`<button class="btn alt" id="bNew">Mélanger de nouvelles grilles</button>`}</div>
+ <div class="ask" id="bAsk"><div class="row"><span>Terminer et désigner le gagnant ?</span><button class="btn sm" id="bYes">Oui</button><button class="btn alt sm" id="bNo">Non</button></div></div>`:''}
+ <details class="rules"><summary>Les règles</summary><ul>
+ <li>Case normale : 1 point. Case rare : 3 points. Case duel : 2 points.</li>
+ <li>Une case duel prise par l'autre est rayée dans ta grille : impossible de faire la ligne qui passe par elle.</li>
+ <li>Chaque ligne complète (horizontale, verticale ou diagonale) : +3. La toute première ligne du jeu : +5 en plus.</li>
+ <li>Il faut voir l'élément pour de vrai, et l'autre doit valider. En cas de litige, photo obligatoire.</li>
+ <li>Fin de partie : avant le train pour Wrocław, le 11 au matin. Le perdant tire un gage.</li></ul></details>
+ ${st.log.length?`<div class="card" style="margin-top:14px"><h3>Le fil du match</h3><ul class="log">${st.log.slice(-8).reverse().map(x=>`<li><time>${esc(x.h)}</time><span>${esc(x.m)}</span></li>`).join('')}</ul></div>`:''}`;
+ view.querySelectorAll('.seg button').forEach(b=>b.onclick=()=>{bView=b.dataset.p;vBingo()});
+ document.getElementById('bg').onclick=e=>{const b=e.target.closest('.cell');if(!b||b.disabled)return;const s=bingoState();const i=+b.dataset.i,c=s.g[p][i];
+  const before=bingoLines(s,p);s.ticks[p][i]=s.ticks[p][i]?0:1;
+  if(s.ticks[p][i]){s.log.push({h:hm(),m:c.d?`${NAME[p]} prend la case duel « ${c.t} » et la vole à ${NAME[OTHER[p]]}`:`${NAME[p]} trouve « ${c.t} »${c.r?' (rare, +3)':''}`});
+   const after=bingoLines(s,p);if(after>before)s.log.push({h:hm(),m:`${NAME[p]} complète une ligne${!s.first?' en premier (+5)':''}`});
+   if(!s.first&&after>0)s.first=p}
+  else{s.log.push({h:hm(),m:`${NAME[p]} annule « ${c.t} »`});if(s.first===p&&!bingoLines(s,p))s.first=bingoLines(s,OTHER[p])?OTHER[p]:null}
+  S.set('b1v1',s);refresh()};
+ const q=id=>document.getElementById(id);
+ if(q('bNew'))q('bNew').onclick=()=>{newBingo();vBingo()};
+ if(q('bEnd'))q('bEnd').onclick=()=>q('bAsk').classList.add('show');
+ if(q('bNo'))q('bNo').onclick=()=>q('bAsk').classList.remove('show');
+ if(q('bYes'))q('bYes').onclick=()=>{const s=bingoState();s.over=true;s.log.push({h:hm(),m:'Fin de la partie'});S.set('b1v1',s);refresh()};
+ if(q('bGage'))q('bGage').onclick=()=>{const s=bingoState();s.gage=shuffle(GAGES.filter(x=>x!==s.gage))[0];S.set('b1v1',s);vBingo()};
+ if(q('bReopen'))q('bReopen').onclick=()=>{const s=bingoState();s.over=false;s.gage=null;S.set('b1v1',s);refresh()};
 }
 
-/* ---------- nains ---------- */
-const GOAL=20,BADGES=[[1,'Premier nain'],[5,'Chasseuse'],[10,'Experte'],[20,'Reine des nains']];
+/* ================= nains 1v1 ================= */
+let nWho='L';
 function vNains(){
- const list=S.get('nains',[]);const c=list.length;
- view.innerHTML=`<h2>La chasse aux nains</h2><p class="muted">Wrocław cache des centaines de petits nains en bronze. Objectif : ${GOAL}. Commencez par le Rynek et la rue Świdnicka.</p>
- <div class="meter"><i class="leo" style="width:${Math.min(100,c/GOAL*100)}%"></i></div><p><b style="font:28px 'Archivo Black'">${c}</b> / ${GOAL} nains</p>
- <div class="badges">${BADGES.map(([k,b])=>`<span class="badge ${c>=k?'on':''}">${esc(b)} · ${k}</span>`).join('')}</div>
- <form class="form" id="nf"><input type="text" id="nn" placeholder="Nom du nain (ou surnom)" aria-label="Nom du nain"><button class="btn">Ajouter</button></form>
- <label class="chk"><input type="file" id="np" accept="image/*" style="width:auto"></label><p class="small muted" id="nmsg">Photo facultative.</p>
- <div class="nains">${list.map((x,i)=>`<div class="nain">${x.p?`<img src="${esc(x.p)}" alt="">`:'<div class="leo" style="aspect-ratio:1"></div>'}<div><span>${esc(x.n||'Nain n°'+(i+1))}</span><button data-del="${i}" aria-label="Supprimer">×</button></div></div>`).join('')}</div>`;
- document.getElementById('nf').onsubmit=async e=>{e.preventDefault();const f=document.getElementById('np').files[0];let p='';if(f){try{p=await shrink(f)}catch(err){}}
-  const l=S.get('nains',[]);l.push({n:document.getElementById('nn').value.trim().slice(0,40),p});if(!S.set('nains',l)){l[l.length-1].p='';S.set('nains',l);document.getElementById('nmsg').textContent='Mémoire pleine : nain ajouté sans photo.'}vNains()};
- view.querySelector('.nains').onclick=e=>{const b=e.target.closest('[data-del]');if(!b)return;const l=S.get('nains',[]);l.splice(+b.dataset.del,1);S.set('nains',l);vNains()};
-}
-function shrink(file){return new Promise((res,rej)=>{const img=new Image();const u=URL.createObjectURL(file);img.onload=()=>{const m=320,r=Math.min(1,m/Math.max(img.width,img.height));const c=document.createElement('canvas');c.width=img.width*r;c.height=img.height*r;c.getContext('2d').drawImage(img,0,0,c.width,c.height);URL.revokeObjectURL(u);res(c.toDataURL('image/jpeg',.7))};img.onerror=rej;img.src=u})}
-
-/* ---------- duel cracovie ---------- */
-function vDuel(){
- const r=S.get('duel',{L:{},T:{}}),rev=S.get('duelRev',false),who=S.get('duelWho','L');
- const dishes=DISHES.concat(S.get('dishes',[]));
- if(rev){const tot=dishes.map(d=>({d,l:r.L[d],t:r.T[d]})).filter(x=>x.l!=null||x.t!=null).map(x=>({...x,s:((x.l??0)+(x.t??0))/((x.l!=null)+(x.t!=null))})).sort((a,b)=>b.s-a.s);
-  view.innerHTML=`<h2>Le verdict</h2><ol class="rank">${tot.map(x=>`<li><span>${esc(x.d)}</span><b>Lana ${x.l??'–'} · Théo ${x.t??'–'}</b></li>`).join('')}</ol><button class="btn alt" id="hide">Recacher les notes</button>`;
-  document.getElementById('hide').onclick=()=>{S.set('duelRev',false);vDuel()};return}
- const me=who==='L'?'Lana':'Théo';
- view.innerHTML=`<h2>Le duel des plats</h2><p class="muted">Chacun note de son côté, sans regarder les notes de l'autre. Passez-vous le téléphone. Le classement se révèle à la fin.</p>
- <div style="display:flex;gap:8px;margin:12px 0"><button class="btn ${who==='L'?'':'alt'}" data-w="L">Lana note</button><button class="btn ${who==='T'?'':'alt'}" data-w="T">Théo note</button></div>
- ${dishes.map((d,i)=>{const v=r[who][d];return `<div class="dish"><h3>${esc(d)}</h3><div class="rate"><span>${me}</span><input type="range" min="0" max="10" value="${v??5}" data-d="${i}" aria-label="Note ${esc(d)}"><b id="v${i}">${v??'–'}</b></div></div>`}).join('')}
- <form class="form" id="df"><input type="text" id="dn" placeholder="Ajouter un plat" aria-label="Ajouter un plat"><button class="btn alt">Ajouter</button></form>
- <p style="margin-top:20px"><button class="btn" id="rev">Révéler le classement</button></p>`;
- view.querySelectorAll('[data-w]').forEach(b=>b.onclick=()=>{S.set('duelWho',b.dataset.w);vDuel()});
- view.querySelectorAll('input[type=range]').forEach(inp=>inp.oninput=()=>{const x=S.get('duel',{L:{},T:{}});x[who][dishes[inp.dataset.d]]=+inp.value;S.set('duel',x);document.getElementById('v'+inp.dataset.d).textContent=inp.value});
- document.getElementById('df').onsubmit=e=>{e.preventDefault();const v=document.getElementById('dn').value.trim().slice(0,40);if(!v)return;const l=S.get('dishes',[]);l.push(v);S.set('dishes',l);vDuel()};
- document.getElementById('rev').onclick=()=>{S.set('duelRev',true);vDuel()};
+ const list=S.get('nains2',[]);const n={L:list.filter(x=>x.o==='L').length,T:list.filter(x=>x.o==='T').length};const tot=n.L+n.T,goal=Math.max(20,tot);
+ view.innerHTML=`<h2>La chasse aux nains</h2><p class="lead">Manche 2. Wrocław cache des centaines de petits nains en bronze. Chaque nain compte pour celui qui le repère en premier. Cherchez sur le Rynek, rue Świdnicka, autour de l'université et sur l'île de la Cathédrale.</p>
+ <div class="vs"><div class="side L"><div class="lbl">Lana</div><div class="big">${n.L}</div><div class="small">nain${n.L>1?'s':''}</div></div><div class="x">VS</div><div class="side T"><div class="lbl">Théo</div><div class="big">${n.T}</div><div class="small">nain${n.T>1?'s':''}</div></div></div>
+ <div class="card" style="margin-top:14px"><div class="row" style="justify-content:space-between"><b>À deux : ${tot} / 20</b><span class="small muted">${tot>=20?'Objectif atteint, bravo !':'Objectif commun : 20 nains'}</span></div><div class="meter"><i class="leo" style="width:${Math.min(100,tot/20*100)}%"></i></div></div>
+ <div class="card" style="margin-top:14px"><h3>Nouveau nain</h3>
+ <div class="seg" role="group" aria-label="Qui l'a vu"><button class="L" data-w="L" aria-pressed="${nWho==='L'}">Vu par Lana</button><button class="T" data-w="T" aria-pressed="${nWho==='T'}">Vu par Théo</button></div>
+ <div class="stack" style="margin-top:10px"><input type="text" id="nn" maxlength="40" placeholder="Son nom ou un surnom" aria-label="Nom du nain">
+ <div class="row"><span class="btn alt file" id="npl">Photo (facultatif)<input type="file" id="np" accept="image/*" aria-label="Photo du nain"></span><button class="btn" id="nAdd">Ajouter le nain</button></div><p class="small muted" id="nmsg" style="margin:0"></p></div></div>
+ <div class="nains">${list.map((x,i)=>`<div class="nain"><div class="ph ${x.p?'':'leo'}">${x.p?`<img src="${esc(x.p)}" alt="">`:''}</div><div class="b"><span>${esc(x.n||'Nain n°'+(i+1))}<br>${chip(x.o)}</span><button data-del="${i}" aria-label="Supprimer">×</button></div></div>`).reverse().join('')}</div>`;
+ view.querySelectorAll('.seg button').forEach(b=>b.onclick=()=>{nWho=b.dataset.w;vNains()});
+ let pending='';
+ document.getElementById('np').onchange=async e=>{const f=e.target.files[0];if(!f)return;try{pending=await shrink(f);document.getElementById('npl').firstChild.textContent='Photo prête'}catch(err){document.getElementById('nmsg').textContent='Photo illisible.'}};
+ document.getElementById('nAdd').onclick=()=>{const l=S.get('nains2',[]);l.push({n:document.getElementById('nn').value.trim(),p:pending,o:nWho,h:hm()});
+  if(!S.set('nains2',l)){l[l.length-1].p='';S.set('nains2',l);document.getElementById('nmsg').textContent='Mémoire pleine : nain ajouté sans photo.'}refresh()};
+ view.querySelector('.nains').onclick=e=>{const b=e.target.closest('[data-del]');if(!b)return;const l=S.get('nains2',[]);l.splice(+b.dataset.del,1);S.set('nains2',l);refresh()};
 }
 
-/* ---------- ski ---------- */
+/* ================= devine la note ================= */
+let dWho='L';
+function devineData(){return S.get('devine',{L:{},T:{}})}
+function dishes(){return DISHES.concat(S.get('dishes',[]))}
+function devineRes(){const r=devineData();const e={L:0,T:0};let n=0;const rows=[];
+ dishes().forEach(d=>{const l=r.L[d]||{},t=r.T[d]||{};if(l.n!=null&&t.n!=null&&l.g!=null&&t.g!=null){n++;const eL=Math.abs(l.g-t.n),eT=Math.abs(t.g-l.n);e.L+=eL;e.T+=eT;rows.push({d,l,t,eL,eT})}});return {e,n,rows}}
+function vDevine(){
+ const r=devineData(),rev=S.get('devRev',false),me=dWho,other=OTHER[me];
+ if(rev){const res=devineRes();const avg=dishes().map(d=>{const a=[r.L[d]?.n,r.T[d]?.n].filter(x=>x!=null);return {d,a:a.length?a.reduce((x,y)=>x+y,0)/a.length:null}}).filter(x=>x.a!=null).sort((a,b)=>b.a-a.a);
+  const w=res.n?cmp(res.e.L,res.e.T,true):null;
+  view.innerHTML=`<h2>Le verdict de Cracovie</h2><p class="lead">Le score, c'est l'écart total entre ce que tu as deviné et la vraie note de l'autre. Le plus petit écart gagne.</p>
+  <div class="vs"><div class="side L"><div class="lbl">Lana</div><div class="big">${res.e.L}</div><div class="small">points d'écart</div></div><div class="x">VS</div><div class="side T"><div class="lbl">Théo</div><div class="big">${res.e.T}</div><div class="small">points d'écart</div></div></div>
+  <p style="text-align:center;margin:14px 0">${w==null?'Il faut au moins un plat noté et deviné par les deux.':w==='='?'<b>Égalité parfaite.</b>':`<b>${NAME[w]} connaît mieux l'autre.</b>`}</p>
+  <div class="card scroll" style="overflow-x:auto"><table class="res"><thead><tr><th>Plat</th><th>Lana</th><th>Lana devine Théo</th><th>Théo</th><th>Théo devine Lana</th></tr></thead><tbody>${res.rows.map(x=>`<tr><td>${esc(x.d)}</td><td>${x.l.n}</td><td>${x.l.g} <span class="muted">(${x.eL?'±'+x.eL:'pile'})</span></td><td>${x.t.n}</td><td>${x.t.g} <span class="muted">(${x.eT?'±'+x.eT:'pile'})</span></td></tr>`).join('')}</tbody></table></div>
+  <div class="card" style="margin-top:14px"><h3>Le classement des plats</h3><ul class="manches">${avg.map((x,i)=>`<li><span><b>${i+1}.</b> ${esc(x.d)}</span><b>${x.a.toFixed(1)} / 10</b></li>`).join('')}</ul></div>
+  <p><button class="btn alt" id="hide">Recacher les notes</button></p>`;
+  document.getElementById('hide').onclick=()=>{S.set('devRev',false);vDevine()};return}
+ const mine=r[me];
+ const nb={L:dishes().filter(d=>r.L[d]?.n!=null&&r.L[d]?.g!=null).length,T:dishes().filter(d=>r.T[d]?.n!=null&&r.T[d]?.g!=null).length};
+ view.innerHTML=`<h2>Devine la note</h2><p class="lead">Manche 3. Pour chaque plat, tu mets ta note, puis tu devines celle que l'autre va mettre. Chacun remplit en cachette, on se passe le téléphone, et on révèle tout à la fin.</p>
+ <div class="row" style="justify-content:space-between"><div class="seg" role="group" aria-label="Qui remplit"><button class="L" data-w="L" aria-pressed="${me==='L'}">Lana remplit</button><button class="T" data-w="T" aria-pressed="${me==='T'}">Théo remplit</button></div><span class="small muted">Lana ${nb.L} · Théo ${nb.T} plats remplis</span></div>
+ <div class="card" style="margin-top:14px">${dishes().map((d,i)=>{const v=mine[d]||{};return `<div class="dish"><h3>${esc(d)}</h3>
+ <div class="rate"><span>Ma note</span><input type="range" min="0" max="10" value="${v.n??5}" data-d="${i}" data-k="n" aria-label="Ma note pour ${esc(d)}"><b id="n${i}">${v.n??'–'}</b></div>
+ <div class="rate"><span>Note de ${NAME[other]}</span><input type="range" min="0" max="10" value="${v.g??5}" data-d="${i}" data-k="g" aria-label="Note devinée de ${NAME[other]} pour ${esc(d)}"><b id="g${i}">${v.g??'–'}</b></div></div>`}).join('')}
+ <div class="row" style="margin-top:12px"><input type="text" id="dn" maxlength="40" placeholder="Ajouter un plat" aria-label="Ajouter un plat" style="flex:1"><button class="btn alt" id="dAdd">Ajouter</button></div></div>
+ <p class="small muted">Astuce : touche la barre une fois même si la note est 5, sinon elle reste « – ».</p>
+ <div class="row"><button class="btn" id="rev">Révéler les résultats</button></div>`;
+ view.querySelectorAll('.seg button').forEach(b=>b.onclick=()=>{dWho=b.dataset.w;vDevine()});
+ view.querySelectorAll('input[type=range]').forEach(inp=>{const save=()=>{const x=devineData();const d=dishes()[inp.dataset.d];x[me][d]=x[me][d]||{};x[me][d][inp.dataset.k]=+inp.value;S.set('devine',x);document.getElementById(inp.dataset.k+inp.dataset.d).textContent=inp.value};inp.oninput=save;inp.onchange=()=>{save();drawChamp()}});
+ document.getElementById('dAdd').onclick=()=>{const v=document.getElementById('dn').value.trim().slice(0,40);if(!v)return;const l=S.get('dishes',[]);if(!dishes().includes(v)){l.push(v);S.set('dishes',l)}vDevine()};
+ document.getElementById('rev').onclick=()=>{S.set('devRev',true);refresh()};
+}
+
+/* ================= ski ================= */
 function vSki(){
- const ch=S.get('chutes',{L:0,T:0}),qi=S.get('qi',-1),used=S.get('qused',[]);
- view.innerHTML=`<h2>Le télésiège</h2><p class="muted">Une carte par montée. On répond tous les deux, pas le droit de passer.</p>
- <div class="qcard">${qi<0?'Appuie sur « Tirer une carte » une fois assis.':esc(QUESTIONS[qi])}</div>
- <button class="btn" id="draw">Tirer une carte</button> <span class="small muted">${used.length}/${QUESTIONS.length} cartes tirées</span>
- <h3 style="margin-top:28px">Compteur de chutes</h3>
- <div class="score">${[['L','Lana'],['T','Théo']].map(([k,n])=>`<div><b>${n}</b><div class="big">${ch[k]}</div><div class="row"><button data-k="${k}" data-v="-1" aria-label="Moins">−</button><button data-k="${k}" data-v="1" aria-label="Plus">+</button></div></div>`).join('')}</div>`;
+ const qi=S.get('qi',-1),used=S.get('qused',[]),k=S.get('ski',{L:{p:0,c:0},T:{p:0,c:0}});
+ const sc={L:k.L.p-k.L.c,T:k.T.p-k.T.c};
+ view.innerHTML=`<h2>Jasná : duel de ski</h2><p class="lead">Manche 4. Premier arrivé en bas d'une descente : +1. Une chute : −1. Et sur le télésiège, une carte question à chaque montée.</p>
+ <div class="vs"><div class="side L"><div class="lbl">Lana</div><div class="big">${sc.L}</div><div class="small">points</div></div><div class="x">VS</div><div class="side T"><div class="lbl">Théo</div><div class="big">${sc.T}</div><div class="small">points</div></div></div>
+ <div class="grid2" style="margin-top:14px" id="ski">${['L','T'].map(p=>`<div class="card"><h3>${NAME[p]}</h3>
+  <div class="ctr"><span>Premier en bas</span><div class="ctl"><button data-p="${p}" data-k="p" data-v="-1" aria-label="Retirer une arrivée">−</button><b>${k[p].p}</b><button data-p="${p}" data-k="p" data-v="1" aria-label="Ajouter une arrivée">+</button></div></div>
+  <div class="ctr"><span>Chutes</span><div class="ctl"><button data-p="${p}" data-k="c" data-v="-1" aria-label="Retirer une chute">−</button><b>${k[p].c}</b><button data-p="${p}" data-k="c" data-v="1" aria-label="Ajouter une chute">+</button></div></div></div>`).join('')}</div>
+ <h3 style="margin-top:28px">Le télésiège</h3>
+ <div class="qcard">${qi<0?'Tire une carte une fois assis. On répond tous les deux, pas le droit de passer.':esc(QUESTIONS[qi])}</div>
+ <div class="row"><button class="btn" id="draw">Tirer une carte</button><span class="small muted">${used.length} / ${QUESTIONS.length} cartes tirées</span></div>`;
+ document.getElementById('ski').onclick=e=>{const b=e.target.closest('[data-p]');if(!b)return;const x=S.get('ski',{L:{p:0,c:0},T:{p:0,c:0}});x[b.dataset.p][b.dataset.k]=Math.max(0,x[b.dataset.p][b.dataset.k]+ +b.dataset.v);S.set('ski',x);refresh()};
  document.getElementById('draw').onclick=()=>{let u=S.get('qused',[]);if(u.length>=QUESTIONS.length)u=[];const left=QUESTIONS.map((_,i)=>i).filter(i=>!u.includes(i));const q=left[Math.floor(Math.random()*left.length)];u.push(q);S.set('qused',u);S.set('qi',q);vSki()};
- view.querySelector('.score').onclick=e=>{const b=e.target.closest('[data-k]');if(!b)return;const c=S.get('chutes',{L:0,T:0});c[b.dataset.k]=Math.max(0,c[b.dataset.k]+ +b.dataset.v);S.set('chutes',c);vSki()};
 }
 
-/* ---------- prague ---------- */
+/* ================= prague ================= */
 function vHunt(){
  const k=S.get('hunt',0);
- view.innerHTML=`<h2>Le jeu de piste de Prague</h2><p class="muted">Cinq étapes. Chaque bonne réponse débloque la suivante.</p>
- ${HUNT.map((h,i)=>i<k?`<div class="step done"><span class="ok">Étape ${i+1} ✓</span> · ${esc(h.q.split('.')[0])}</div>`:i===k?`<div class="step"><b>Étape ${i+1}</b><p>${esc(h.q)}</p><form class="form" id="hf"><input type="text" id="ha" placeholder="Ta réponse" aria-label="Réponse"><button class="btn">Valider</button></form><p class="small muted" id="hm"><button class="btn alt" type="button" id="hint" style="min-height:36px;padding:4px 12px">Un indice ?</button></p></div>`:`<div class="step" style="opacity:.4">Étape ${i+1} · 🔒</div>`).join('')}
+ view.innerHTML=`<h2>Le jeu de piste de Prague</h2><p class="lead">Pas de duel ici. Cinq étapes à travers la ville, chaque bonne réponse débloque la suivante, et la dernière cache un message.</p>
+ ${HUNT.map((h,i)=>i<k?`<div class="step done"><span class="ok">Étape ${i+1} réussie</span> · ${esc(h.q.split('.')[0])}</div>`:i===k?`<div class="step"><b>Étape ${i+1} sur ${HUNT.length}</b><p>${esc(h.q)}</p><div class="row"><input type="text" id="ha" placeholder="Ta réponse" aria-label="Réponse" style="flex:1"><button class="btn" id="hOk">Valider</button></div><p class="small muted" id="hm" style="margin:10px 0 0"><button class="btn alt sm" type="button" id="hint">Un indice ?</button></p></div>`:`<div class="step" style="opacity:.45;display:flex;gap:8px;align-items:center"><span style="width:16px;height:16px;display:inline-block">${LOCK}</span>Étape ${i+1}</div>`).join('')}
  ${k>=HUNT.length?`<div class="final leo"><p>${esc(FINAL)}</p></div>`:''}`;
- const f=document.getElementById('hf');if(f){f.onsubmit=e=>{e.preventDefault();const a=norm(document.getElementById('ha').value);if(HUNT[k].a.some(x=>norm(x)===a)){S.set('hunt',k+1);vHunt()}else{document.getElementById('hm').textContent='Raté, réessaie !'}};
+ const ok=document.getElementById('hOk');if(ok){const check=()=>{const a=norm(document.getElementById('ha').value);if(HUNT[k].a.some(x=>norm(x)===a)){S.set('hunt',k+1);vHunt()}else document.getElementById('hm').textContent='Raté, réessaie !'};
+  ok.onclick=check;document.getElementById('ha').onkeydown=e=>{if(e.key==='Enter')check()};
   document.getElementById('hint').onclick=()=>{document.getElementById('hm').textContent='Indice : '+HUNT[k].h}}
 }
 
-/* ---------- wrapped ---------- */
+/* ================= vienne ================= */
 function km(a,b){const R=6371,r=Math.PI/180,dla=(b.la-a.la)*r,dlo=(b.lo-a.lo)*r,x=Math.sin(dla/2)**2+Math.cos(a.la*r)*Math.cos(b.la*r)*Math.sin(dlo/2)**2;return 2*R*Math.asin(Math.sqrt(x))}
 function vWrap(){
  let dist=0;for(let i=1;i<CITIES.length;i++)dist+=km(CITIES[i-1],CITIES[i]);
- const nains=S.get('nains',[]).length,bg=S.get('bingo2',[]),bL=bg.filter(x=>x==='L').length,bT=bg.filter(x=>x==='T').length,ch=S.get('chutes',{L:0,T:0}),defis=Object.values(S.get('defis',{})).filter(Boolean).length,q=S.get('qused',[]).length,hunt=S.get('hunt',0);
- const r=S.get('duel',{L:{},T:{}});const all=Object.keys({...r.L,...r.T});const top=all.map(d=>({d,s:(r.L[d]??0)+(r.T[d]??0)})).sort((a,b)=>b.s-a.s)[0];
- const queen=ch.L===ch.T?'Égalité parfaite':ch.L>ch.T?'Lana, reine de la chute':'Théo, roi de la chute';
+ const c=champ(),w=cmp(c.L,c.T),st=bingoState(),bs=st?{L:bingoScore(st,'L'),T:bingoScore(st,'T')}:{L:0,T:0};
+ const nl=S.get('nains2',[]),dv=devineRes(),k=S.get('ski',{L:{p:0,c:0},T:{p:0,c:0}});
+ const defis=Object.values(S.get('defis',{})).filter(Boolean).length,q=S.get('qused',[]).length,hunt=S.get('hunt',0);
+ const ph=S.get('photos',{}),notes=S.get('notes',{});const pk=Object.keys(ph).sort((a,b)=>a-b);
+ const r=S.get('devine',{L:{},T:{}});const top=dishes().map(d=>{const a=[r.L[d]?.n,r.T[d]?.n].filter(x=>x!=null);return {d,s:a.length?a.reduce((x,y)=>x+y,0)/a.length:-1}}).sort((a,b)=>b.s-a.s)[0];
+ const best=Object.entries(notes).filter(x=>x[1]).sort((a,b)=>a[0]-b[0]);
+ const gf=S.get('gageFin',null);
  const sl=[
-  ['var(--red)',Math.round(dist).toLocaleString('fr-FR')+' km','parcourus à vol d\'oiseau, de Paris à Vienne'],
-  ['#2a1a0e','5 pays','Allemagne, Pologne, Slovaquie, Tchéquie, Autriche'],
-  ['var(--red)',String(nains),'nains de Wrocław attrapés'],
-  ['#2a1a0e',bL+' – '+bT,'au bingo de Berlin (Lana – Théo)'],
-  ['var(--red)',top?esc(top.d):'—','le plat gagnant de Cracovie'],
-  ['#2a1a0e',(ch.L+ch.T)+' chutes',esc(queen)],
-  ['var(--red)',String(q),'questions sur le télésiège'],
-  ['#2a1a0e',defis+'/14','défis du calendrier réussis'],
-  ['var(--red)',hunt>=HUNT.length?'Résolu':'À finir','le jeu de piste de Prague'],
-  ['#2a1a0e','Et maintenant ?','Prochaine destination à choisir ensemble.']];
- view.innerHTML=`<h2>Notre voyage en chiffres</h2><p class="muted">Faites défiler les cartes. Les chiffres viennent de tout ce que vous avez coché pendant le voyage.</p>
- <div class="slides" id="sl">${sl.map(([c,b,p])=>`<div class="slide" style="background:${c}"><div class="big">${b}</div><p>${p}</p></div>`).join('')}</div>
- <div class="sl-ctl"><button class="btn alt" id="pv" aria-label="Précédent">←</button><button class="btn alt" id="nx" aria-label="Suivant">→</button></div>`;
- const box=document.getElementById('sl');const go=d=>box.scrollBy({left:d*box.clientWidth,behavior:'smooth'});
- document.getElementById('pv').onclick=()=>go(-1);document.getElementById('nx').onclick=()=>go(1);
- box.tabIndex=0;box.onkeydown=e=>{if(e.key==='ArrowRight')go(1);if(e.key==='ArrowLeft')go(-1)};
+  ['var(--red)',Math.round(dist).toLocaleString('fr-FR')+' km',"parcourus à vol d'oiseau, de Paris à Vienne"],
+  ['var(--dark)','5 pays','Allemagne, Pologne, Slovaquie, Tchéquie, Autriche'],
+  ['var(--red)',bs.L+' – '+bs.T,'au bingo de Berlin (Lana – Théo)'],
+  ['var(--dark)',nl.length+' nains',`Lana ${nl.filter(x=>x.o==='L').length}, Théo ${nl.filter(x=>x.o==='T').length}`],
+  ['var(--red)',top&&top.s>=0?esc(top.d):'—','le meilleur plat de Cracovie'],
+  ['var(--dark)',dv.n?dv.e.L+' – '+dv.e.T:'—','points d\'écart à « devine la note » (le plus petit gagne)'],
+  ['var(--red)',(k.L.c+k.T.c)+' chutes',`Lana ${k.L.c}, Théo ${k.T.c}, et ${q} questions sur le télésiège`],
+  ['var(--dark)',defis+' / 14','défis du calendrier réussis'],
+  ['var(--red)',hunt>=HUNT.length?'Résolu':'En cours','le jeu de piste de Prague']];
+ if(best.length)sl.push(['var(--dark)','Nos moments',best.slice(-3).map(x=>x[0]+' déc. : '+esc(x[1])).join('<br>')]);
+ view.innerHTML=`<h2>Le verdict de Vienne</h2><p class="lead">Notre voyage en chiffres, puis le champion. Fais défiler les cartes.</p>
+ <div class="slides" id="sl">${sl.map(([col,b,p])=>`<div class="slide" style="background:${col}"><div class="big">${b}</div><p>${p}</p></div>`).join('')}
+ <div class="slide leo"><div class="inner"><div class="small" style="font-weight:700">Championnat · Lana ${c.L} – ${c.T} Théo</div><div class="big" style="font-size:clamp(34px,9vw,60px)">${w==='='?'Égalité':esc(NAME[w])}</div><p style="margin:.4em 0 0">${w==='='?'Personne ne gagne, donc tout le monde paie.':(w==='L'?'Championne':'Champion')+' de l\'Opération Flocon.'}</p></div></div></div>
+ <div class="sl-ctl"><button class="btn alt" id="pv" aria-label="Carte précédente">←</button><span class="small muted" id="slN">1 / ${sl.length+1}</span><button class="btn alt" id="nx" aria-label="Carte suivante">→</button></div>
+ <div class="card" style="margin-top:18px"><h3>Le détail des manches</h3><ul class="manches">${MANCHES.map(m=>`<li><span>${esc(m.n)}</span>${chip(m.w())}</li>`).join('')}</ul>
+ ${w!=='='?`<p style="margin:14px 0 4px">Gage final pour ${NAME[OTHER[w]]} :</p><div class="gage">${gf?esc(gf):'…'}</div><button class="btn" id="gFin">${gf?'Retirer':'Tirer le gage final'}</button>`:''}</div>
+ ${pk.length?`<div class="card" style="margin-top:14px"><h3>Nos photos du jour</h3><div class="mosaic">${pk.map(d=>`<img src="${esc(ph[d])}" alt="${d} décembre">`).join('')}</div></div>`:''}`;
+ const box=document.getElementById('sl');const step=d=>box.scrollBy({left:d*box.clientWidth,behavior:'smooth'});
+ document.getElementById('pv').onclick=()=>step(-1);document.getElementById('nx').onclick=()=>step(1);
+ box.tabIndex=0;box.onkeydown=e=>{if(e.key==='ArrowRight')step(1);if(e.key==='ArrowLeft')step(-1)};
+ box.onscroll=()=>{document.getElementById('slN').textContent=(Math.round(box.scrollLeft/box.clientWidth)+1)+' / '+(sl.length+1)};
+ const g=document.getElementById('gFin');if(g)g.onclick=()=>{S.set('gageFin',shuffle(GAGES_FIN.filter(x=>x!==gf))[0]);vWrap()};
 }
 
-/* ---------- mode Théo ---------- */
+/* ================= mode Théo ================= */
 let taps=0,tt;const adm=document.getElementById('adm');
 document.getElementById('title').onclick=()=>{taps++;clearTimeout(tt);tt=setTimeout(()=>taps=0,1500);if(taps>=5){taps=0;adm.classList.add('show');document.getElementById('admCode').focus()}};
 document.getElementById('admNo').onclick=()=>adm.classList.remove('show');
-document.getElementById('admOk').onclick=()=>{if(norm(document.getElementById('admCode').value)==='marivaux'){admin=true;try{sessionStorage.setItem(P+'admin','1')}catch(e){}}adm.classList.remove('show');drawRoute();route()};
+document.getElementById('admOk').onclick=()=>{if(norm(document.getElementById('admCode').value)==='marivaux'){admin=true;try{sessionStorage.setItem(P+'admin','1')}catch(e){}}adm.classList.remove('show');drawRoute();drawChamp();route()};
 
-route();
+/* anciennes données */
+try{const old=S.get('nains',null);if(old&&old.length&&!S.get('nains2',null)){S.set('nains2',old.map(x=>({...x,o:'L'})))}}catch(e){}
+
+drawChamp();route();
 }
 </script>
 </body>
