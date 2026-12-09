@@ -58,7 +58,7 @@ button{font:inherit;cursor:pointer;color:inherit}button:focus-visible,input:focu
         <h1 id="title"><img src="icons/icon.svg" alt="">Opération Flocon</h1>
         <p>Lana contre Théo · 8 → 21 décembre · 5 pays</p>
       </div>
-      <div class="champ" id="champ" aria-live="polite"></div>
+      <div style="display:grid;gap:8px;justify-items:end"><div class="champ" id="champ" aria-live="polite"></div><button class="me" id="meBtn" hidden></button></div>
     </div>
     <div class="route"><svg id="route" role="img" aria-label="Trajet Paris, Berlin, Wrocław, Cracovie, Jasná, Prague, Vienne"></svg></div>
   </div>
@@ -106,6 +106,12 @@ details.rules ul{margin:4px 0 0;padding-left:20px}
 .locked .pad{width:96px;height:96px;border-radius:50%;margin:0 auto 18px;display:grid;place-items:center}
 .locked .pad span{width:54px;height:54px;border-radius:50%;background:var(--bg);display:grid;place-items:center}
 .ask{display:none;margin-top:10px}.ask.show{display:flex}
+.who{display:grid;grid-template-columns:1fr 1fr;gap:14px;margin-top:20px}
+.who button{border:0;border-radius:24px;min-height:200px;display:grid;place-items:center;align-content:center;gap:10px;font:clamp(28px,7vw,40px) "Archivo Black"}
+.who .L{background:var(--red);color:#fff}.who .T{background:var(--tan);color:var(--dark)}
+.who small{font:600 14px Inter;opacity:.85}
+.me{border:1px solid rgba(255,255,255,.5);background:none;color:#fff;border-radius:999px;min-height:36px;padding:4px 14px;font-weight:600;font-size:14px}
+.toi{font-size:11px;font-weight:700;opacity:.85}
 </style>
 <main><div class="wrap" id="view"></div></main>
 
@@ -190,6 +196,9 @@ const open=day=>admin||now()>=D(day);
 const hm=()=>{const d=new Date();return String(d.getHours()).padStart(2,'0')+':'+String(d.getMinutes()).padStart(2,'0')};
 const shuffle=a=>{a=a.slice();for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a};
 const NAME={L:'Lana',T:'Théo'},OTHER={L:'T',T:'L'};
+let me=S.get('me',null);
+const lbl=p=>NAME[p]+(p===me?' <span class="toi">(toi)</span>':'');
+const moi=p=>p===me?'moi':NAME[p];
 const chip=w=>w==null?'<span class="chip N">à jouer</span>':w==='='?'<span class="chip E">égalité</span>':`<span class="chip ${w}">${NAME[w]}</span>`;
 const LOCK='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><rect x="5" y="11" width="14" height="10" rx="2"/><path d="M8 11V8a4 4 0 0 1 8 0v3"/></svg>';
 function shrink(file){return new Promise((res,rej)=>{const img=new Image();const u=URL.createObjectURL(file);img.onload=()=>{const m=360,r=Math.min(1,m/Math.max(img.width,img.height));const c=document.createElement('canvas');c.width=Math.round(img.width*r);c.height=Math.round(img.height*r);c.getContext('2d').drawImage(img,0,0,c.width,c.height);URL.revokeObjectURL(u);res(c.toDataURL('image/jpeg',.72))};img.onerror=rej;img.src=u})}
@@ -283,7 +292,13 @@ function go(id){if(location.hash.slice(1)===id)route();else location.hash=id}
 function route(){const h=location.hash.slice(1);cur=STAGES.some(s=>s.id===h)?h:'aujourdhui';renderTabs();render();const b=tabs.querySelector('[aria-current=true]');if(b)b.scrollIntoView({inline:'center',block:'nearest'})}
 window.addEventListener('hashchange',()=>{route();window.scrollTo({top:document.querySelector('nav').offsetTop})});
 function refresh(){drawChamp();render()}
-function render(){const s=STAGES.find(x=>x.id===cur);if(!open(s.day)){view.innerHTML=`<div class="locked"><div class="pad leo"><span>${LOCK.replace('<svg','<svg width="26" height="26"')}</span></div><h2>${esc(s.name)}</h2><p class="muted">Patience… cette étape s'ouvre le ${s.day} décembre.</p></div>`;return}
+function chooser(){document.querySelector('nav').hidden=true;document.getElementById('meBtn').hidden=true;
+ view.innerHTML=`<h2>Qui es-tu ?</h2><p class="lead">L'app s'adapte à toi : ta grille, tes nains, tes notes. Tu pourras changer plus tard avec le bouton en haut.</p>
+ <div class="who"><button class="L" data-me="L">Lana<small>la championne en titre</small></button><button class="T" data-me="T">Théo<small>le challenger</small></button></div>`;
+ view.querySelectorAll('[data-me]').forEach(b=>b.onclick=()=>setMe(b.dataset.me))}
+function setMe(p){me=p;S.set('me',p);bView=p;nWho=p;dWho=p;document.querySelector('nav').hidden=false;const mb=document.getElementById('meBtn');mb.hidden=false;mb.textContent='Profil : '+NAME[p]+' · changer';drawChamp();route()}
+document.getElementById('meBtn').onclick=()=>{me=null;S.set('me',null);chooser()};
+function render(){if(!me){chooser();return}const s=STAGES.find(x=>x.id===cur);if(!open(s.day)){view.innerHTML=`<div class="locked"><div class="pad leo"><span>${LOCK.replace('<svg','<svg width="26" height="26"')}</span></div><h2>${esc(s.name)}</h2><p class="muted">Patience… cette étape s'ouvre le ${s.day} décembre.</p></div>`;return}
  ({aujourdhui:vToday,calendrier:vCal,berlin:vBingo,wroclaw:vNains,cracovie:vDevine,jasna:vSki,prague:vHunt,vienne:vWrap})[cur]()}
 
 /* ================= installation ================= */
@@ -310,15 +325,15 @@ function vToday(){
  const c=champ();
  const head=d===0?`J-${Math.round((D(8)-now())/864e5)} avant le départ`:d>21?'Le voyage est terminé':`Jour ${d-7} sur 14${here?' · '+here.n:''}`;
  const inst=installCard();
- view.innerHTML=`<p class="muted" style="margin:0 0 4px;font-weight:600">${esc(head)}</p><h2>${d>=8&&d<=21?'Bonjour Lana':'Opération Flocon'}</h2>
+ view.innerHTML=`<p class="muted" style="margin:0 0 4px;font-weight:600">${esc(head)}</p><h2>${d>=8&&d<=21?'Bonjour '+NAME[me]:'Opération Flocon'}</h2>
  <div class="stack" style="margin-top:14px">
  ${inst}
  ${next?`<div class="pass"><div class="main"><div class="small muted">Prochain trajet · ${next.d} décembre</div><div class="route-txt">${ABBR[next.a]} → ${ABBR[next.b]}</div><div class="muted">${esc(next.a)} → ${esc(next.b)}</div>
- <div class="kv"><div><b>Passagère</b>Lana</div><div><b>Siège</b>À côté de Théo</div><div><b>Transport</b>${esc(next.m)}</div></div></div>
+ <div class="kv"><div><b>${me==='L'?'Passagère':'Passager'}</b>${NAME[me]}</div><div><b>Siège</b>À côté de ${NAME[OTHER[me]]}</div><div><b>Transport</b>${esc(next.m)}</div></div></div>
  <div class="stub leo"><div><div class="small muted">départ</div><div style="font:26px 'Archivo Black'">${days>0?'J-'+days:"Aujourd'hui"}</div></div></div></div>`:''}
  <div class="grid2">
   <div class="card"><h3>Case du jour</h3><p class="muted" style="margin:0 0 12px">${d>=8&&d<=21?(S.get('cal',{})[d]?'Déjà ouverte. Tu peux ajouter ta photo du jour.':'Pas encore ouverte.'):'Le calendrier s\'ouvre le 8 décembre.'}</p><button class="btn" id="tCal" ${d>=8&&d<=21||admin?'':'disabled'}>Ouvrir la case${d>=8&&d<=21?' du '+d:''}</button></div>
-  <div class="card"><h3>Manche du jour</h3><p class="muted" style="margin:0 0 12px">${nextG?esc(MANCHES.find(m=>m.id===nextG.id).n)+' à '+esc(nextG.name):d===18||d===19?'Pas de duel à Prague : un jeu de piste rien que pour toi.':d===20?'Ce soir, le verdict.':'Pas de manche aujourd\'hui.'}</p>${nextG?`<button class="btn" data-go="${nextG.id}">Jouer</button>`:d===18||d===19?'<button class="btn" data-go="prague">Le jeu de piste</button>':d===20?'<button class="btn" data-go="vienne">Le récap</button>':''}</div>
+  <div class="card"><h3>Manche du jour</h3><p class="muted" style="margin:0 0 12px">${nextG?esc(MANCHES.find(m=>m.id===nextG.id).n)+' à '+esc(nextG.name):d===18||d===19?(me==='L'?'Pas de duel à Prague : un jeu de piste rien que pour toi.':'Pas de duel à Prague : c\'est le jour de ton jeu de piste pour Lana.'):d===20?'Ce soir, le verdict.':'Pas de manche aujourd\'hui.'}</p>${nextG?`<button class="btn" data-go="${nextG.id}">Jouer</button>`:d===18||d===19?'<button class="btn" data-go="prague">Le jeu de piste</button>':d===20?'<button class="btn" data-go="vienne">Le récap</button>':''}</div>
  </div>
  <div class="card"><div class="row" style="justify-content:space-between"><h3 style="margin:0">Le championnat</h3><span class="small muted">Lana ${c.L} – ${c.T} Théo</span></div>
  <ul class="manches" style="margin-top:8px">${MANCHES.map(m=>{const s=STAGES.find(x=>x.id===m.id);return `<li><a href="#${m.id}">${esc(m.n)} <span class="small muted">· ${s.name}, ${s.day} déc.</span></a>${open(s.day)?chip(m.w()):'<span class="chip N">'+s.day+' déc.</span>'}</li>`}).join('')}</ul>
@@ -339,7 +354,7 @@ function vCal(){
  <div id="calNote"></div>`;
  view.querySelector('.cal').onclick=e=>{const b=e.target.closest('.day');if(!b||b.disabled)return;const d=+b.dataset.d;const o=S.get('cal',{});o[d]=1;S.set('cal',o);calSel=d;vCal();document.getElementById('calNote').scrollIntoView({behavior:'smooth',block:'nearest'})};
  if(calSel&&CAL[calSel]&&open(calSel)){const [m,f]=CAL[calSel];const notes=S.get('notes',{});const n=document.getElementById('calNote');
-  n.innerHTML=`<div class="note"><p class="small muted" style="margin:0 0 6px">${calSel} décembre</p><p class="msg">${esc(m)}</p>
+  n.innerHTML=`<div class="note"><p class="small muted" style="margin:0 0 6px">${calSel} décembre${me==='T'?' · le mot que Lana lit aujourd\'hui':''}</p><p class="msg">${esc(m)}</p>
   <label class="chk"><input type="checkbox" id="defi" ${done[calSel]?'checked':''}> Défi : ${esc(f)}</label>
   <div class="photo">${ph[calSel]?`<img src="${esc(ph[calSel])}" alt="Photo du ${calSel} décembre">`:''}
   <div class="row"><span class="btn alt sm file">${ph[calSel]?'Changer la photo':'Ajouter la photo du jour'}<input type="file" accept="image/*" id="phIn" aria-label="Photo du jour"></span>${ph[calSel]?'<button class="btn alt sm" id="phDel">Retirer</button>':''}</div>
@@ -351,7 +366,7 @@ function vCal(){
 }
 
 /* ================= bingo 1v1 ================= */
-let bView='L';
+let bView=me||'L';
 function newBingo(){
  const c=shuffle(POOL_C),r=shuffle(POOL_R);
  const shared=c.slice(0,4).map(t=>({t,d:1}));
@@ -365,9 +380,9 @@ function vBingo(){
  const p=bView,g=st.g[p];
  const win=cmp(sc.L,sc.T);
  view.innerHTML=`<h2>Bingo de Berlin</h2><p class="lead">Manche 1 du championnat. Chacun sa grille de 16 cases. Les cases « duel » sont dans les deux grilles : le premier qui la voit la prend, et la vole à l'autre.</p>
- <div class="vs"><div class="side L"><div class="lbl">Lana</div><div class="big">${sc.L}</div><div class="small">${ln.L} ligne${ln.L>1?'s':''}</div></div><div class="x">VS</div><div class="side T"><div class="lbl">Théo</div><div class="big">${sc.T}</div><div class="small">${ln.T} ligne${ln.T>1?'s':''}</div></div></div>
- ${st.over?`<div class="note" style="border-color:var(--red)"><p class="msg"><b>${win==='='?'Égalité parfaite !':NAME[win]+' gagne le bingo !'}</b> ${sc.L} à ${sc.T}.</p>${win==='='?'':`<p style="margin:0">Gage pour ${NAME[OTHER[win]]} :</p><div class="gage">${st.gage?esc(st.gage):'…'}</div>`}<div class="row">${win!=='='?`<button class="btn" id="bGage">${st.gage?'Retirer un autre gage':'Tirer le gage'}</button>`:''}<button class="btn alt" id="bReopen">Rouvrir la partie</button></div></div>`:''}
- <div class="row" style="justify-content:space-between;margin-top:18px"><div class="seg" role="group" aria-label="Grille affichée"><button class="L" data-p="L" aria-pressed="${p==='L'}">Grille de Lana</button><button class="T" data-p="T" aria-pressed="${p==='T'}">Grille de Théo</button></div><span class="small muted">Touche une case quand tu la vois</span></div>
+ <div class="vs"><div class="side L"><div class="lbl">${lbl('L')}</div><div class="big">${sc.L}</div><div class="small">${ln.L} ligne${ln.L>1?'s':''}</div></div><div class="x">VS</div><div class="side T"><div class="lbl">${lbl('T')}</div><div class="big">${sc.T}</div><div class="small">${ln.T} ligne${ln.T>1?'s':''}</div></div></div>
+ ${st.over?`<div class="note" style="border-color:var(--red)"><p class="msg"><b>${win==='='?'Égalité parfaite !':win===me?'Tu gagnes le bingo !':NAME[win]+' gagne le bingo !'}</b> ${sc.L} à ${sc.T}.</p>${win==='='?'':`<p style="margin:0">${OTHER[win]===me?'Ton gage':'Gage pour '+NAME[OTHER[win]]} :</p><div class="gage">${st.gage?esc(st.gage):'…'}</div>`}<div class="row">${win!=='='?`<button class="btn" id="bGage">${st.gage?'Retirer un autre gage':'Tirer le gage'}</button>`:''}<button class="btn alt" id="bReopen">Rouvrir la partie</button></div></div>`:''}
+ <div class="row" style="justify-content:space-between;margin-top:18px"><div class="seg" role="group" aria-label="Grille affichée"><button class="L" data-p="L" aria-pressed="${p==='L'}">${me==='L'?'Ma grille':'Grille de Lana'}</button><button class="T" data-p="T" aria-pressed="${p==='T'}">${me==='T'?'Ma grille':'Grille de Théo'}</button></div><span class="small muted">${p===me?'Touche une case quand tu la vois':'Tu regardes la grille de '+NAME[p]}</span></div>
  <div class="bingo" id="bg">${g.map((c,i)=>{const sb=stolenBy(st,p,i),on=st.ticks[p][i];const tag=sb?'volée par '+NAME[sb]:c.d?'duel · 2 pts':c.r?'rare · 3 pts':'1 pt';
   return `<button class="cell ${c.r?'rare':''} ${c.d?'duel':''} ${on?'on '+p:''} ${sb?'stolen':''}" data-i="${i}" ${sb||st.over?'disabled':''} aria-pressed="${!!on}"><span class="tag">${tag}</span><span>${esc(c.t)}</span></button>`}).join('')}</div>
  ${!st.over?`<div class="row" style="margin-top:16px">${started?`<button class="btn alt" id="bEnd">Terminer la partie</button>`:`<button class="btn alt" id="bNew">Mélanger de nouvelles grilles</button>`}</div>
@@ -397,14 +412,14 @@ function vBingo(){
 }
 
 /* ================= nains 1v1 ================= */
-let nWho='L';
+let nWho=me||'L';
 function vNains(){
  const list=S.get('nains2',[]);const n={L:list.filter(x=>x.o==='L').length,T:list.filter(x=>x.o==='T').length};const tot=n.L+n.T,GOAL=15;
  view.innerHTML=`<h2>La chasse aux nains</h2><p class="lead">Manche 2, en une seule journée. Wrocław cache des centaines de petits nains en bronze. Chaque nain compte pour celui qui le repère en premier. Cherchez sur le Rynek, rue Świdnicka, autour de l'université et sur l'île de la Cathédrale.</p>
- <div class="vs"><div class="side L"><div class="lbl">Lana</div><div class="big">${n.L}</div><div class="small">nain${n.L>1?'s':''}</div></div><div class="x">VS</div><div class="side T"><div class="lbl">Théo</div><div class="big">${n.T}</div><div class="small">nain${n.T>1?'s':''}</div></div></div>
+ <div class="vs"><div class="side L"><div class="lbl">${lbl('L')}</div><div class="big">${n.L}</div><div class="small">nain${n.L>1?'s':''}</div></div><div class="x">VS</div><div class="side T"><div class="lbl">${lbl('T')}</div><div class="big">${n.T}</div><div class="small">nain${n.T>1?'s':''}</div></div></div>
  <div class="card" style="margin-top:14px"><div class="row" style="justify-content:space-between"><b>À deux : ${tot} / ${GOAL}</b><span class="small muted">${tot>=GOAL?'Objectif atteint, bravo !':'Objectif commun : '+GOAL+' nains'}</span></div><div class="meter"><i class="leo" style="width:${Math.min(100,tot/GOAL*100)}%"></i></div></div>
  <div class="card" style="margin-top:14px"><h3>Nouveau nain</h3>
- <div class="seg" role="group" aria-label="Qui l'a vu"><button class="L" data-w="L" aria-pressed="${nWho==='L'}">Vu par Lana</button><button class="T" data-w="T" aria-pressed="${nWho==='T'}">Vu par Théo</button></div>
+ <div class="seg" role="group" aria-label="Qui l'a vu"><button class="L" data-w="L" aria-pressed="${nWho==='L'}">Vu par ${moi('L')}</button><button class="T" data-w="T" aria-pressed="${nWho==='T'}">Vu par ${moi('T')}</button></div>
  <div class="stack" style="margin-top:10px"><input type="text" id="nn" maxlength="40" placeholder="Son nom ou un surnom" aria-label="Nom du nain">
  <div class="row"><span class="btn alt file" id="npl">Photo (facultatif)<input type="file" id="np" accept="image/*" aria-label="Photo du nain"></span><button class="btn" id="nAdd">Ajouter le nain</button></div><p class="small muted" id="nmsg" style="margin:0"></p></div></div>
  <div class="nains">${list.map((x,i)=>`<div class="nain"><div class="ph ${x.p?'':'leo'}">${x.p?`<img src="${esc(x.p)}" alt="">`:''}</div><div class="b"><span>${esc(x.n||'Nain n°'+(i+1))}<br>${chip(x.o)}</span><button data-del="${i}" aria-label="Supprimer">×</button></div></div>`).reverse().join('')}</div>`;
@@ -417,26 +432,26 @@ function vNains(){
 }
 
 /* ================= devine la note ================= */
-let dWho='L';
+let dWho=me||'L';
 function devineData(){return S.get('devine',{L:{},T:{}})}
 function dishes(){return DISHES.concat(S.get('dishes',[]))}
 function devineRes(){const r=devineData();const e={L:0,T:0};let n=0;const rows=[];
  dishes().forEach(d=>{const l=r.L[d]||{},t=r.T[d]||{};if(l.n!=null&&t.n!=null&&l.g!=null&&t.g!=null){n++;const eL=Math.abs(l.g-t.n),eT=Math.abs(t.g-l.n);e.L+=eL;e.T+=eT;rows.push({d,l,t,eL,eT})}});return {e,n,rows}}
 function vDevine(){
- const r=devineData(),rev=S.get('devRev',false),me=dWho,other=OTHER[me];
+ const r=devineData(),rev=S.get('devRev',false),who=dWho,other=OTHER[who];
  if(rev){const res=devineRes();const avg=dishes().map(d=>{const a=[r.L[d]?.n,r.T[d]?.n].filter(x=>x!=null);return {d,a:a.length?a.reduce((x,y)=>x+y,0)/a.length:null}}).filter(x=>x.a!=null).sort((a,b)=>b.a-a.a);
   const w=res.n?cmp(res.e.L,res.e.T,true):null;
   view.innerHTML=`<h2>Le verdict de Cracovie</h2><p class="lead">Le score, c'est l'écart total entre ce que tu as deviné et la vraie note de l'autre. Le plus petit écart gagne.</p>
-  <div class="vs"><div class="side L"><div class="lbl">Lana</div><div class="big">${res.e.L}</div><div class="small">points d'écart</div></div><div class="x">VS</div><div class="side T"><div class="lbl">Théo</div><div class="big">${res.e.T}</div><div class="small">points d'écart</div></div></div>
-  <p style="text-align:center;margin:14px 0">${w==null?'Il faut au moins un plat noté et deviné par les deux.':w==='='?'<b>Égalité parfaite.</b>':`<b>${NAME[w]} connaît mieux l'autre.</b>`}</p>
+  <div class="vs"><div class="side L"><div class="lbl">${lbl('L')}</div><div class="big">${res.e.L}</div><div class="small">points d'écart</div></div><div class="x">VS</div><div class="side T"><div class="lbl">${lbl('T')}</div><div class="big">${res.e.T}</div><div class="small">points d'écart</div></div></div>
+  <p style="text-align:center;margin:14px 0">${w==null?'Il faut au moins un plat noté et deviné par les deux.':w==='='?'<b>Égalité parfaite.</b>':`<b>${w===me?'Tu connais mieux l\'autre !':NAME[w]+' connaît mieux l\'autre.'}</b>`}</p>
   <div class="card scroll" style="overflow-x:auto"><table class="res"><thead><tr><th>Plat</th><th>Lana</th><th>Lana devine Théo</th><th>Théo</th><th>Théo devine Lana</th></tr></thead><tbody>${res.rows.map(x=>`<tr><td>${esc(x.d)}</td><td>${x.l.n}</td><td>${x.l.g} <span class="muted">(${x.eL?'±'+x.eL:'pile'})</span></td><td>${x.t.n}</td><td>${x.t.g} <span class="muted">(${x.eT?'±'+x.eT:'pile'})</span></td></tr>`).join('')}</tbody></table></div>
   <div class="card" style="margin-top:14px"><h3>Le classement des plats</h3><ul class="manches">${avg.map((x,i)=>`<li><span><b>${i+1}.</b> ${esc(x.d)}</span><b>${x.a.toFixed(1)} / 10</b></li>`).join('')}</ul></div>
   <p><button class="btn alt" id="hide">Recacher les notes</button></p>`;
   document.getElementById('hide').onclick=()=>{S.set('devRev',false);vDevine()};return}
- const mine=r[me];
+ const mine=r[who];
  const nb={L:dishes().filter(d=>r.L[d]?.n!=null&&r.L[d]?.g!=null).length,T:dishes().filter(d=>r.T[d]?.n!=null&&r.T[d]?.g!=null).length};
  view.innerHTML=`<h2>Devine la note</h2><p class="lead">Manche 3. Pour chaque plat, tu mets ta note, puis tu devines celle que l'autre va mettre. Chacun remplit en cachette, on se passe le téléphone, et on révèle tout à la fin.</p>
- <div class="row" style="justify-content:space-between"><div class="seg" role="group" aria-label="Qui remplit"><button class="L" data-w="L" aria-pressed="${me==='L'}">Lana remplit</button><button class="T" data-w="T" aria-pressed="${me==='T'}">Théo remplit</button></div><span class="small muted">Lana ${nb.L} · Théo ${nb.T} plats remplis</span></div>
+ <div class="row" style="justify-content:space-between"><div class="seg" role="group" aria-label="Qui remplit"><button class="L" data-w="L" aria-pressed="${who==='L'}">${me==='L'?'Je remplis':'Lana remplit'}</button><button class="T" data-w="T" aria-pressed="${who==='T'}">${me==='T'?'Je remplis':'Théo remplit'}</button></div><span class="small muted">Lana ${nb.L} · Théo ${nb.T} plats remplis</span></div>
  <div class="card" style="margin-top:14px">${dishes().map((d,i)=>{const v=mine[d]||{};return `<div class="dish"><h3>${esc(d)}</h3>
  <div class="rate"><span>Ma note</span><input type="range" min="0" max="10" value="${v.n??5}" data-d="${i}" data-k="n" aria-label="Ma note pour ${esc(d)}"><b id="n${i}">${v.n??'–'}</b></div>
  <div class="rate"><span>Note de ${NAME[other]}</span><input type="range" min="0" max="10" value="${v.g??5}" data-d="${i}" data-k="g" aria-label="Note devinée de ${NAME[other]} pour ${esc(d)}"><b id="g${i}">${v.g??'–'}</b></div></div>`}).join('')}
@@ -444,7 +459,7 @@ function vDevine(){
  <p class="small muted">Astuce : touche la barre une fois même si la note est 5, sinon elle reste « – ».</p>
  <div class="row"><button class="btn" id="rev">Révéler les résultats</button></div>`;
  view.querySelectorAll('.seg button').forEach(b=>b.onclick=()=>{dWho=b.dataset.w;vDevine()});
- view.querySelectorAll('input[type=range]').forEach(inp=>{const save=()=>{const x=devineData();const d=dishes()[inp.dataset.d];x[me][d]=x[me][d]||{};x[me][d][inp.dataset.k]=+inp.value;S.set('devine',x);document.getElementById(inp.dataset.k+inp.dataset.d).textContent=inp.value};inp.oninput=save;inp.onchange=()=>{save();drawChamp()}});
+ view.querySelectorAll('input[type=range]').forEach(inp=>{const save=()=>{const x=devineData();const d=dishes()[inp.dataset.d];x[who][d]=x[who][d]||{};x[who][d][inp.dataset.k]=+inp.value;S.set('devine',x);document.getElementById(inp.dataset.k+inp.dataset.d).textContent=inp.value};inp.oninput=save;inp.onchange=()=>{save();drawChamp()}});
  document.getElementById('dAdd').onclick=()=>{const v=document.getElementById('dn').value.trim().slice(0,40);if(!v)return;const l=S.get('dishes',[]);if(!dishes().includes(v)){l.push(v);S.set('dishes',l)}vDevine()};
  document.getElementById('rev').onclick=()=>{S.set('devRev',true);refresh()};
 }
@@ -454,8 +469,8 @@ function vSki(){
  const qi=S.get('qi',-1),used=S.get('qused',[]),k=S.get('ski',{L:{p:0,c:0},T:{p:0,c:0}});
  const sc={L:k.L.p-k.L.c,T:k.T.p-k.T.c};
  view.innerHTML=`<h2>Jasná : duel de ski</h2><p class="lead">Manche 4. Premier arrivé en bas d'une descente : +1. Une chute : −1. Et sur le télésiège, une carte question à chaque montée.</p>
- <div class="vs"><div class="side L"><div class="lbl">Lana</div><div class="big">${sc.L}</div><div class="small">points</div></div><div class="x">VS</div><div class="side T"><div class="lbl">Théo</div><div class="big">${sc.T}</div><div class="small">points</div></div></div>
- <div class="grid2" style="margin-top:14px" id="ski">${['L','T'].map(p=>`<div class="card"><h3>${NAME[p]}</h3>
+ <div class="vs"><div class="side L"><div class="lbl">${lbl('L')}</div><div class="big">${sc.L}</div><div class="small">points</div></div><div class="x">VS</div><div class="side T"><div class="lbl">${lbl('T')}</div><div class="big">${sc.T}</div><div class="small">points</div></div></div>
+ <div class="grid2" style="margin-top:14px" id="ski">${[me,OTHER[me]].map(p=>`<div class="card"><h3>${p===me?'Moi ('+NAME[p]+')':NAME[p]}</h3>
   <div class="ctr"><span>Premier en bas</span><div class="ctl"><button data-p="${p}" data-k="p" data-v="-1" aria-label="Retirer une arrivée">−</button><b>${k[p].p}</b><button data-p="${p}" data-k="p" data-v="1" aria-label="Ajouter une arrivée">+</button></div></div>
   <div class="ctr"><span>Chutes</span><div class="ctl"><button data-p="${p}" data-k="c" data-v="-1" aria-label="Retirer une chute">−</button><b>${k[p].c}</b><button data-p="${p}" data-k="c" data-v="1" aria-label="Ajouter une chute">+</button></div></div></div>`).join('')}</div>
  <h3 style="margin-top:28px">Le télésiège</h3>
@@ -467,6 +482,9 @@ function vSki(){
 
 /* ================= prague ================= */
 function vHunt(){
+ if(me==='T'){view.innerHTML=`<h2>Ton jeu de piste pour Lana</h2><p class="lead">Lana voit les énigmes une par une sur son téléphone. Ici, tu as les réponses et le message final, pour l'accompagner sans rien gâcher.</p>
+  ${HUNT.map((h,i)=>`<div class="step"><b>Étape ${i+1}</b><p style="margin:6px 0">${esc(h.q)}</p><p class="small" style="margin:0"><b>Réponses acceptées :</b> ${h.a.map(esc).join(', ')}<br><span class="muted">Indice : ${esc(h.h)}</span></p></div>`).join('')}
+  <div class="final leo"><p>${esc(FINAL)}</p></div>`;return}
  const k=S.get('hunt',0);
  view.innerHTML=`<h2>Le jeu de piste de Prague</h2><p class="lead">Pas de duel ici. Cinq étapes à travers la ville, chaque bonne réponse débloque la suivante, et la dernière cache un message.</p>
  ${HUNT.map((h,i)=>i<k?`<div class="step done"><span class="ok">Étape ${i+1} réussie</span> · ${esc(h.q.split('.')[0])}</div>`:i===k?`<div class="step"><b>Étape ${i+1} sur ${HUNT.length}</b><p>${esc(h.q)}</p><div class="row"><input type="text" id="ha" placeholder="Ta réponse" aria-label="Réponse" style="flex:1"><button class="btn" id="hOk">Valider</button></div><p class="small muted" id="hm" style="margin:10px 0 0"><button class="btn alt sm" type="button" id="hint">Un indice ?</button></p></div>`:`<div class="step" style="opacity:.45;display:flex;gap:8px;align-items:center"><span style="width:16px;height:16px;display:inline-block">${LOCK}</span>Étape ${i+1}</div>`).join('')}
@@ -500,10 +518,10 @@ function vWrap(){
  if(best.length)sl.push(['var(--dark)','Nos moments',best.slice(-3).map(x=>x[0]+' déc. : '+esc(x[1])).join('<br>')]);
  view.innerHTML=`<h2>Le verdict de Vienne</h2><p class="lead">Notre voyage en chiffres, puis le champion. Fais défiler les cartes.</p>
  <div class="slides" id="sl">${sl.map(([col,b,p])=>`<div class="slide" style="background:${col}"><div class="big">${b}</div><p>${p}</p></div>`).join('')}
- <div class="slide leo"><div class="inner"><div class="small" style="font-weight:700">Championnat · Lana ${c.L} – ${c.T} Théo</div><div class="big" style="font-size:clamp(34px,9vw,60px)">${w==='='?'Égalité':esc(NAME[w])}</div><p style="margin:.4em 0 0">${w==='='?'Personne ne gagne, donc tout le monde paie.':(w==='L'?'Championne':'Champion')+' de l\'Opération Flocon.'}</p></div></div></div>
+ <div class="slide leo"><div class="inner"><div class="small" style="font-weight:700">Championnat · Lana ${c.L} – ${c.T} Théo</div><div class="big" style="font-size:clamp(34px,9vw,60px)">${w==='='?'Égalité':esc(NAME[w])}</div><p style="margin:.4em 0 0">${w==='='?'Personne ne gagne, donc tout le monde paie.':(w===me?'Tu es ':'')+(w==='L'?'championne':'champion')+' de l\'Opération Flocon'+(w===me?' !':'.')}</p></div></div></div>
  <div class="sl-ctl"><button class="btn alt" id="pv" aria-label="Carte précédente">←</button><span class="small muted" id="slN">1 / ${sl.length+1}</span><button class="btn alt" id="nx" aria-label="Carte suivante">→</button></div>
  <div class="card" style="margin-top:18px"><h3>Le détail des manches</h3><ul class="manches">${MANCHES.map(m=>`<li><span>${esc(m.n)}</span>${chip(m.w())}</li>`).join('')}</ul>
- ${w!=='='?`<p style="margin:14px 0 4px">Gage final pour ${NAME[OTHER[w]]} :</p><div class="gage">${gf?esc(gf):'…'}</div><button class="btn" id="gFin">${gf?'Retirer':'Tirer le gage final'}</button>`:''}</div>
+ ${w!=='='?`<p style="margin:14px 0 4px">${OTHER[w]===me?'Ton gage final':'Gage final pour '+NAME[OTHER[w]]} :</p><div class="gage">${gf?esc(gf):'…'}</div><button class="btn" id="gFin">${gf?'Retirer':'Tirer le gage final'}</button>`:''}</div>
  ${pk.length?`<div class="card" style="margin-top:14px"><h3>Nos photos du jour</h3><div class="mosaic">${pk.map(d=>`<img src="${esc(ph[d])}" alt="${d} décembre">`).join('')}</div></div>`:''}`;
  const box=document.getElementById('sl');const step=d=>box.scrollBy({left:d*box.clientWidth,behavior:'smooth'});
  document.getElementById('pv').onclick=()=>step(-1);document.getElementById('nx').onclick=()=>step(1);
@@ -521,7 +539,7 @@ document.getElementById('admOk').onclick=()=>{if(norm(document.getElementById('a
 /* anciennes données */
 try{const old=S.get('nains',null);if(old&&old.length&&!S.get('nains2',null)){S.set('nains2',old.map(x=>({...x,o:'L'})))}}catch(e){}
 
-drawChamp();route();
+if(me)setMe(me);else{drawChamp();route()}
 if('serviceWorker' in navigator&&location.protocol==='https:'){window.addEventListener('load',()=>{navigator.serviceWorker.register('sw.js').catch(()=>{})})}
 }
 </script>

@@ -1,5 +1,5 @@
 // Opération Flocon : l'app marche hors ligne et se met à jour dès qu'il y a du réseau.
-const V = 'flocon-v3';
+const V = 'flocon-v4';
 const SHELL = ['./', './index.html', './manifest.json', './icons/icon.svg', './icons/icon-192.png', './icons/icon-512.png', './icons/apple-touch-icon.png'];
 
 self.addEventListener('install', e => {
