@@ -58,7 +58,7 @@ button{font:inherit;cursor:pointer;color:inherit}button:focus-visible,input:focu
         <h1 id="title"><img src="icons/icon.svg" alt="">Opération Flocon</h1>
         <p>Lana contre Théo · 8 → 21 décembre · 5 pays</p>
       </div>
-      <div style="display:grid;gap:8px;justify-items:end"><div class="champ" id="champ" aria-live="polite"></div><button class="me" id="meBtn" hidden></button></div>
+      <div style="display:grid;gap:8px;justify-items:end"><div class="champ" id="champ" aria-live="polite"></div><div class="row" style="justify-content:flex-end"><span class="sync off" id="sync"></span><button class="me" id="meBtn" hidden></button></div></div>
     </div>
     <div class="route"><svg id="route" role="img" aria-label="Trajet Paris, Berlin, Wrocław, Cracovie, Jasná, Prague, Vienne"></svg></div>
   </div>
@@ -112,6 +112,7 @@ details.rules ul{margin:4px 0 0;padding-left:20px}
 .who small{font:600 14px Inter;opacity:.85}
 .me{border:1px solid rgba(255,255,255,.5);background:none;color:#fff;border-radius:999px;min-height:36px;padding:4px 14px;font-weight:600;font-size:14px}
 .toi{font-size:11px;font-weight:700;opacity:.85}
+.sync{font-size:13px;font-weight:600;display:inline-flex;align-items:center;gap:6px;opacity:.9}.sync::before{content:"";width:8px;height:8px;border-radius:50%;background:#ffd2d8}.sync.on::before{background:#7dffa8;box-shadow:0 0 0 3px rgba(125,255,168,.25)}
 </style>
 <main><div class="wrap" id="view"></div></main>
 
@@ -181,11 +182,57 @@ table.res thead th{border-top:0;color:var(--mut);font-weight:600;font-size:12px}
   <div class="row" style="margin-top:12px"><button class="btn" id="admOk">Valider</button><button class="btn alt" id="admNo">Fermer</button></div>
 </div></div>
 
+<script src="vendor/supabase.js"></script>
 <script>
 {
 /* ================= base ================= */
 const P='flocon_';
-const S={get(k,d){try{const v=localStorage.getItem(P+k);return v==null?d:JSON.parse(v)}catch(e){return d}},set(k,v){try{localStorage.setItem(P+k,JSON.stringify(v));return true}catch(e){return false}}};
+const raw={get(k,d){try{const v=localStorage.getItem(P+k);return v==null?d:JSON.parse(v)}catch(e){return d}},set(k,v){try{if(v==null)localStorage.removeItem(P+k);else localStorage.setItem(P+k,JSON.stringify(v));return true}catch(e){return false}}};
+const LOCAL=new Set(['me','instHide','pending']);
+const uid=()=>Math.random().toString(36).slice(2,10);
+const empty=v=>v==null||(typeof v==='object'&&Object.values(v).every(x=>!x));
+/* Les données partagées sont découpées par joueur, pour que deux téléphones n'écrasent jamais le travail de l'autre */
+const COMP={
+ b1v1:{get(){const bg=raw.get('bg',null);if(!bg)return null;return {g:bg.g,first:bg.first||null,over:!!bg.over,gage:bg.gage||null,ticks:{L:raw.get('bt_L',Array(16).fill(0)),T:raw.get('bt_T',Array(16).fill(0))},log:[...(bg.log||[]),...raw.get('bl_L',[]),...raw.get('bl_T',[])].sort((a,b)=>(a.ts||0)-(b.ts||0))}},
+  split(v){return {bg:{g:v.g,first:v.first,over:v.over,gage:v.gage,log:v.log.filter(x=>!x.p)},bt_L:v.ticks.L,bt_T:v.ticks.T,bl_L:v.log.filter(x=>x.p==='L'),bl_T:v.log.filter(x=>x.p==='T')}}},
+ nains2:{get(){return [...raw.get('n_L',[]),...raw.get('n_T',[])].sort((x,y)=>(x.ts||0)-(y.ts||0)).map(x=>({...x,p:x.id?raw.get('np_'+x.id,''):''}))},
+  split(v){const o={n_L:[],n_T:[]};v.forEach(x=>{if(!x.id)x.id=uid();if(!x.ts)x.ts=Date.now();const {p,...r}=x;o['n_'+x.o].push(r);if(p)o['np_'+x.id]=p});return o}},
+ devine:{get(){return {L:raw.get('dv_L',{}),T:raw.get('dv_T',{})}},split(v){return {dv_L:v.L,dv_T:v.T}}},
+ ski:{get(){return {L:raw.get('sk_L',{p:0,c:0}),T:raw.get('sk_T',{p:0,c:0})}},split(v){return {sk_L:v.L,sk_T:v.T}}},
+ photos:{get(){const o={};for(let d=8;d<=21;d++){const x=raw.get('ph_'+d,null);if(x)o[d]=x}return o},split(v){const o={};for(let d=8;d<=21;d++)o['ph_'+d]=v[d]||null;return o}}};
+const S={
+ get(k,d){if(COMP[k]){const r=COMP[k].get();return r==null?d:r}return raw.get(k,d)},
+ set(k,v){if(COMP[k]){let ok=true;for(const [pk,pv] of Object.entries(COMP[k].split(v))){const cur=raw.get(pk,null);if(JSON.stringify(cur)===JSON.stringify(pv??null)||cur==null&&empty(pv))continue;if(raw.set(pk,pv))Sync.push(pk);else ok=false}return ok}
+  const ok=raw.set(k,v);if(ok&&!LOCAL.has(k))Sync.push(k);return ok}};
+
+/* ================= synchro entre les deux téléphones ================= */
+const Sync=(()=>{
+ const URL_='https://qsxoiygdcrnfdeyipwve.supabase.co',KEY='eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6InFzeG9peWdkY3JuZmRleWlwd3ZlIiwicm9sZSI6ImFub24iLCJpYXQiOjE3OTY3Njk1NzgsImV4cCI6MjExMjM0NTU3OH0.YMAgJnEc0jWpDif7iUuWVZbu-Hb1Vtsh5QsMYz0591c',ROOM='flocon-6a681140e026b68c';
+ let sb=null,live=false,timer=null,busy=false,ready=false;const ver={};
+ const pend=()=>new Set(raw.get('pending',[]));
+ const savePend=st=>raw.set('pending',[...st]);
+ function status(){const el=document.getElementById('sync');if(!el)return;const n=pend().size;
+  el.className='sync '+(live&&navigator.onLine?'on':'off');el.textContent=!sb?'synchro indisponible':live&&navigator.onLine?(n?'envoi…':'en direct'):(n?'hors ligne · '+n+' en attente':'hors ligne')}
+ function push(k){ver[k]=(ver[k]||0)+1;const st=pend();st.add(k);savePend(st);clearTimeout(timer);timer=setTimeout(flush,350);status()}
+ async function flush(){if(!sb||busy||!navigator.onLine)return status();const st=pend();if(!st.size)return status();busy=true;
+  const snap={},rows=[...st].map(k=>{snap[k]=ver[k];return {room:ROOM,k,v:raw.get(k,null),updated_at:new Date().toISOString()}});
+  try{const {error}=await sb.from('flocon_kv').upsert(rows);if(!error){const now=pend();Object.keys(snap).forEach(k=>{if(ver[k]===snap[k])now.delete(k)});savePend(now)}}catch(e){}
+  busy=false;status();if(pend().size)timer=setTimeout(flush,4000)}
+ function apply(k,v){if(LOCAL.has(k)||pend().has(k))return false;if(JSON.stringify(raw.get(k,null))===JSON.stringify(v??null))return false;raw.set(k,v);return true}
+ async function pull(){if(!sb||!navigator.onLine){ready=true;return}try{const {data,error}=await sb.from('flocon_kv').select('k,v').eq('room',ROOM);if(!error){let ch=false;data.forEach(r=>{if(apply(r.k,r.v))ch=true});if(ch||!ready){ready=true;soft()}}}catch(e){}ready=true}
+ let st2=null;function soft(){clearTimeout(st2);st2=setTimeout(()=>{const a=document.activeElement;if(a&&a.tagName==='INPUT'&&view.contains(a)){a.addEventListener('blur',soft,{once:true});return}const y=window.scrollY;refresh();window.scrollTo(0,y)},150)}
+ function start(){
+  if(!window.supabase||!window.supabase.createClient){ready=true;status();return}
+  setTimeout(()=>{if(!ready){ready=true;soft()}},6000);
+  sb=window.supabase.createClient(URL_,KEY,{auth:{persistSession:false,autoRefreshToken:false}});
+  sb.channel('flocon').on('postgres_changes',{event:'*',schema:'public',table:'flocon_kv',filter:'room=eq.'+ROOM},pl=>{const r=pl.new;if(r&&r.k!=null&&apply(r.k,r.v))soft()})
+   .subscribe(s=>{live=s==='SUBSCRIBED';status();if(live){pull().then(flush)}});
+  pull().then(flush);
+  window.addEventListener('online',()=>{pull().then(flush);status()});window.addEventListener('offline',status);
+  document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible'){pull().then(flush)}});
+  setInterval(()=>{if(document.visibilityState==='visible')pull()},45000);
+  status()}
+ return {push,start,status,pull,ready:()=>ready}})();
 const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const norm=s=>String(s).toLowerCase().normalize('NFD').replace(/[̀-ͯ]/g,'').replace(/[^a-z0-9 ]/g,'').replace(/\s+/g,' ').trim();
 const now=()=>{const d=new Date();return new Date(d.getFullYear(),d.getMonth(),d.getDate())};
@@ -258,8 +305,9 @@ const FINAL='À PERSONNALISER PAR THÉO : ton message final ici.';
 function cmp(a,b,low){if(a===b)return '=';return (low?a<b:a>b)?'L':'T'}
 const BINGO_PTS={c:1,r:3,d:2,line:3,first:5};
 function bingoState(){return S.get('b1v1',null)}
-function bingoLines(st,p){const t=st.ticks[p],L=[];for(let i=0;i<4;i++){L.push([0,1,2,3].map(j=>i*4+j));L.push([0,1,2,3].map(j=>j*4+i))}L.push([0,5,10,15],[3,6,9,12]);return L.filter(l=>l.every(k=>t[k])).length}
-function bingoScore(st,p){let s=0;st.g[p].forEach((c,i)=>{if(st.ticks[p][i])s+=c.d?BINGO_PTS.d:c.r?BINGO_PTS.r:BINGO_PTS.c});return s+bingoLines(st,p)*BINGO_PTS.line+(st.first===p?BINGO_PTS.first:0)}
+function own(st,p,i){return !!st.ticks[p][i]&&!stolenBy(st,p,i)}
+function bingoLines(st,p){const L=[];for(let i=0;i<4;i++){L.push([0,1,2,3].map(j=>i*4+j));L.push([0,1,2,3].map(j=>j*4+i))}L.push([0,5,10,15],[3,6,9,12]);return L.filter(l=>l.every(k=>own(st,p,k))).length}
+function bingoScore(st,p){let s=0;st.g[p].forEach((c,i)=>{if(own(st,p,i))s+=c.d?BINGO_PTS.d:c.r?BINGO_PTS.r:BINGO_PTS.c});return s+bingoLines(st,p)*BINGO_PTS.line+(st.first===p?BINGO_PTS.first:0)}
 const MANCHES=[
  {id:'berlin',n:'Bingo de Berlin',w(){const st=bingoState();if(!st||!st.ticks.L.concat(st.ticks.T).some(Boolean))return null;return cmp(bingoScore(st,'L'),bingoScore(st,'T'))}},
  {id:'wroclaw',n:'Chasse aux nains',w(){const l=S.get('nains2',[]);if(!l.length)return null;return cmp(l.filter(x=>x.o==='L').length,l.filter(x=>x.o==='T').length)}},
@@ -373,8 +421,9 @@ function newBingo(){
  const mk=(cs,rs)=>shuffle(shared.concat(cs.map(t=>({t})),rs.map(t=>({t,r:1}))));
  const st={g:{L:mk(c.slice(4,13),r.slice(0,3)),T:mk(c.slice(13,22),r.slice(3,6))},ticks:{L:Array(16).fill(0),T:Array(16).fill(0)},first:null,log:[],over:false,gage:null};
  S.set('b1v1',st);return st}
-function stolenBy(st,p,i){const c=st.g[p][i];if(!c.d)return null;const o=OTHER[p];const j=st.g[o].findIndex(x=>x.t===c.t);return st.ticks[o][j]?o:null}
+function stolenBy(st,p,i){const c=st.g[p][i];if(!c.d)return null;const o=OTHER[p];const j=st.g[o].findIndex(x=>x.t===c.t);const to=st.ticks[o][j];if(!to)return null;const tp=st.ticks[p][i];if(tp&&tp<to)return null;return o}
 function vBingo(){
+ if(!bingoState()&&!Sync.ready()){view.innerHTML='<h2>Bingo de Berlin</h2><p class="lead">Récupération de la partie en cours…</p>';return}
  const st=bingoState()||newBingo();const started=st.ticks.L.concat(st.ticks.T).some(Boolean);
  const sc={L:bingoScore(st,'L'),T:bingoScore(st,'T')},ln={L:bingoLines(st,'L'),T:bingoLines(st,'T')};
  const p=bView,g=st.g[p];
@@ -383,7 +432,7 @@ function vBingo(){
  <div class="vs"><div class="side L"><div class="lbl">${lbl('L')}</div><div class="big">${sc.L}</div><div class="small">${ln.L} ligne${ln.L>1?'s':''}</div></div><div class="x">VS</div><div class="side T"><div class="lbl">${lbl('T')}</div><div class="big">${sc.T}</div><div class="small">${ln.T} ligne${ln.T>1?'s':''}</div></div></div>
  ${st.over?`<div class="note" style="border-color:var(--red)"><p class="msg"><b>${win==='='?'Égalité parfaite !':win===me?'Tu gagnes le bingo !':NAME[win]+' gagne le bingo !'}</b> ${sc.L} à ${sc.T}.</p>${win==='='?'':`<p style="margin:0">${OTHER[win]===me?'Ton gage':'Gage pour '+NAME[OTHER[win]]} :</p><div class="gage">${st.gage?esc(st.gage):'…'}</div>`}<div class="row">${win!=='='?`<button class="btn" id="bGage">${st.gage?'Retirer un autre gage':'Tirer le gage'}</button>`:''}<button class="btn alt" id="bReopen">Rouvrir la partie</button></div></div>`:''}
  <div class="row" style="justify-content:space-between;margin-top:18px"><div class="seg" role="group" aria-label="Grille affichée"><button class="L" data-p="L" aria-pressed="${p==='L'}">${me==='L'?'Ma grille':'Grille de Lana'}</button><button class="T" data-p="T" aria-pressed="${p==='T'}">${me==='T'?'Ma grille':'Grille de Théo'}</button></div><span class="small muted">${p===me?'Touche une case quand tu la vois':'Tu regardes la grille de '+NAME[p]}</span></div>
- <div class="bingo" id="bg">${g.map((c,i)=>{const sb=stolenBy(st,p,i),on=st.ticks[p][i];const tag=sb?'volée par '+NAME[sb]:c.d?'duel · 2 pts':c.r?'rare · 3 pts':'1 pt';
+ <div class="bingo" id="bg">${g.map((c,i)=>{const sb=stolenBy(st,p,i),on=own(st,p,i);const tag=sb?'volée par '+NAME[sb]:c.d?'duel · 2 pts':c.r?'rare · 3 pts':'1 pt';
   return `<button class="cell ${c.r?'rare':''} ${c.d?'duel':''} ${on?'on '+p:''} ${sb?'stolen':''}" data-i="${i}" ${sb||st.over?'disabled':''} aria-pressed="${!!on}"><span class="tag">${tag}</span><span>${esc(c.t)}</span></button>`}).join('')}</div>
  ${!st.over?`<div class="row" style="margin-top:16px">${started?`<button class="btn alt" id="bEnd">Terminer la partie</button>`:`<button class="btn alt" id="bNew">Mélanger de nouvelles grilles</button>`}</div>
  <div class="ask" id="bAsk"><div class="row"><span>Terminer et désigner le gagnant ?</span><button class="btn sm" id="bYes">Oui</button><button class="btn alt sm" id="bNo">Non</button></div></div>`:''}
@@ -396,17 +445,17 @@ function vBingo(){
  ${st.log.length?`<div class="card" style="margin-top:14px"><h3>Le fil du match</h3><ul class="log">${st.log.slice(-8).reverse().map(x=>`<li><time>${esc(x.h)}</time><span>${esc(x.m)}</span></li>`).join('')}</ul></div>`:''}`;
  view.querySelectorAll('.seg button').forEach(b=>b.onclick=()=>{bView=b.dataset.p;vBingo()});
  document.getElementById('bg').onclick=e=>{const b=e.target.closest('.cell');if(!b||b.disabled)return;const s=bingoState();const i=+b.dataset.i,c=s.g[p][i];
-  const before=bingoLines(s,p);s.ticks[p][i]=s.ticks[p][i]?0:1;
-  if(s.ticks[p][i]){s.log.push({h:hm(),m:c.d?`${NAME[p]} prend la case duel « ${c.t} » et la vole à ${NAME[OTHER[p]]}`:`${NAME[p]} trouve « ${c.t} »${c.r?' (rare, +3)':''}`});
-   const after=bingoLines(s,p);if(after>before)s.log.push({h:hm(),m:`${NAME[p]} complète une ligne${!s.first?' en premier (+5)':''}`});
+  const before=bingoLines(s,p);s.ticks[p][i]=s.ticks[p][i]?0:Date.now();
+  if(s.ticks[p][i]){s.log.push({p,ts:Date.now(),h:hm(),m:c.d?`${NAME[p]} prend la case duel « ${c.t} » et la vole à ${NAME[OTHER[p]]}`:`${NAME[p]} trouve « ${c.t} »${c.r?' (rare, +3)':''}`});
+   const after=bingoLines(s,p);if(after>before)s.log.push({p,ts:Date.now()+1,h:hm(),m:`${NAME[p]} complète une ligne${!s.first?' en premier (+5)':''}`});
    if(!s.first&&after>0)s.first=p}
-  else{s.log.push({h:hm(),m:`${NAME[p]} annule « ${c.t} »`});if(s.first===p&&!bingoLines(s,p))s.first=bingoLines(s,OTHER[p])?OTHER[p]:null}
+  else{s.log.push({p,ts:Date.now(),h:hm(),m:`${NAME[p]} annule « ${c.t} »`});if(s.first===p&&!bingoLines(s,p))s.first=bingoLines(s,OTHER[p])?OTHER[p]:null}
   S.set('b1v1',s);refresh()};
  const q=id=>document.getElementById(id);
  if(q('bNew'))q('bNew').onclick=()=>{newBingo();vBingo()};
  if(q('bEnd'))q('bEnd').onclick=()=>q('bAsk').classList.add('show');
  if(q('bNo'))q('bNo').onclick=()=>q('bAsk').classList.remove('show');
- if(q('bYes'))q('bYes').onclick=()=>{const s=bingoState();s.over=true;s.log.push({h:hm(),m:'Fin de la partie'});S.set('b1v1',s);refresh()};
+ if(q('bYes'))q('bYes').onclick=()=>{const s=bingoState();s.over=true;s.log.push({ts:Date.now(),h:hm(),m:'Fin de la partie'});S.set('b1v1',s);refresh()};
  if(q('bGage'))q('bGage').onclick=()=>{const s=bingoState();s.gage=shuffle(GAGES.filter(x=>x!==s.gage))[0];S.set('b1v1',s);vBingo()};
  if(q('bReopen'))q('bReopen').onclick=()=>{const s=bingoState();s.over=false;s.gage=null;S.set('b1v1',s);refresh()};
 }
@@ -537,9 +586,9 @@ document.getElementById('admNo').onclick=()=>adm.classList.remove('show');
 document.getElementById('admOk').onclick=()=>{if(norm(document.getElementById('admCode').value)==='marivaux'){admin=true;try{sessionStorage.setItem(P+'admin','1')}catch(e){}}adm.classList.remove('show');drawRoute();drawChamp();route()};
 
 /* anciennes données */
-try{const old=S.get('nains',null);if(old&&old.length&&!S.get('nains2',null)){S.set('nains2',old.map(x=>({...x,o:'L'})))}}catch(e){}
 
 if(me)setMe(me);else{drawChamp();route()}
+Sync.start();
 if('serviceWorker' in navigator&&location.protocol==='https:'){window.addEventListener('load',()=>{navigator.serviceWorker.register('sw.js').catch(()=>{})})}
 }
 </script>

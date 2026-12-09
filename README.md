@@ -19,3 +19,7 @@ En ligne : https://operation-flocon.onrender.com
 - **Android** : bouton « Installer l'app » dans la page Aujourd'hui, ou menu ⋮ → « Installer l'application ».
 
 L'app marche hors ligne (service worker) et se met à jour toute seule dès qu'il y a du réseau.
+
+## Synchro entre les deux téléphones
+
+Les parties (bingo, nains, devine la note, ski, calendrier, photos) sont partagées en direct via Supabase (projet `operation-flocon`, table `flocon_kv`). Chaque joueur écrit dans ses propres clés, donc deux téléphones ne s'écrasent jamais. Hors ligne, les changements attendent et partent dès que le réseau revient.
